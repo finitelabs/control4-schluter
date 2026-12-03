@@ -231,13 +231,19 @@ function M.clockToMinutes(clock)
   return tonumber(h) * 60 + tonumber(m)
 end
 
---- Format minutes since midnight as "HH:MM:SS".
+--- The latest clock an event may have: 27:00, three hours into the next day.
+M.LAST_CLOCK_MINUTES = 27 * 60
+
+--- Format minutes since midnight as "HH:MM:SS". Up to LAST_CLOCK_MINUTES the hour runs past 23, for an event the
+--- next morning; beyond it the time wraps into the day.
 --- @param minutes number
 --- @return string
 function M.minutesToClock(minutes)
   local mins = math.floor(tonumber(minutes) or 0)
-  local h = math.floor(mins / 60) % 24
-  return string.format("%02d:%02d:00", h, mins % 60)
+  if mins < 0 or mins > M.LAST_CLOCK_MINUTES then
+    mins = mins % 1440
+  end
+  return string.format("%02d:%02d:00", math.floor(mins / 60), mins % 60)
 end
 
 --- The device's schedule as Control4 entries. An event with no readable setpoint
@@ -317,7 +323,12 @@ function M.applyScheduleEntry(device, entry)
     if schedule.WeekDayGrpNo == group and type(schedule.Events) == "table" then
       local event = schedule.Events[entry.index + 1]
       if event then
-        event.Clock = M.minutesToClock(entry.minutes)
+        local minutes = entry.minutes
+        -- An event past midnight is shown at its time the next morning, and keeps that day when it stays in reach.
+        if M.clockToMinutes(event.Clock) >= 1440 and minutes + 1440 <= M.LAST_CLOCK_MINUTES then
+          minutes = minutes + 1440
+        end
+        event.Clock = M.minutesToClock(minutes)
         if entry.heat ~= nil then
           event.TempFloor = M.cToSchluter(entry.heat)
         end

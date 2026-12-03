@@ -251,6 +251,56 @@ T.eq(
 handOver(w)
 clock.run(61 * 1000)
 
+T.section("an event past midnight")
+local late = thermostat()
+for _, d in ipairs(late.Schedules) do
+  d.Events[6].Clock = "25:00:00"
+end
+handOver(late)
+proxied = {}
+-- Shown at 01:00 the next morning; only its setpoint changes.
+ReceivedFromProxy(PROXY, "UPDATE_SCHEDULE_ENTRIES", {
+  DAY_INDEX = "1",
+  ENTRY_INDEX = "5",
+  ENTRY_TIME = "60",
+  ENABLED = "true",
+  HEAT_SETPOINT = "2971.5",
+})
+w = written() or {}
+local kept = {}
+for _, d in ipairs(w.Schedules or {}) do
+  if d.WeekDayGrpNo == 1 then
+    kept[#kept + 1] = d.Events[6].Clock .. " " .. tostring(d.Events[6].TempFloor)
+  end
+end
+T.eq("keeps its next-morning clock and its place", kept, {
+  "25:00:00 2400",
+  "25:00:00 2400",
+  "25:00:00 2400",
+  "25:00:00 2400",
+  "25:00:00 2400",
+})
+handOver(late)
+proxied = {}
+ReceivedFromProxy(PROXY, "UPDATE_SCHEDULE_ENTRIES", {
+  DAY_INDEX = "1",
+  ENTRY_INDEX = "5",
+  ENTRY_TIME = "240",
+  ENABLED = "true",
+  HEAT_SETPOINT = "2961.5",
+})
+w = written() or {}
+local first
+for _, d in ipairs(w.Schedules or {}) do
+  if d.WeekDayGrpNo == 1 then
+    first = d.Events[1].Clock
+    break
+  end
+end
+T.eq("moved beyond 27:00, it becomes that day's 04:00", first, "04:00:00")
+handOver(thermostat())
+clock.run(61 * 1000)
+
 T.section("a write while the cloud has not shown the one before")
 handOver(thermostat())
 proxied = {}
