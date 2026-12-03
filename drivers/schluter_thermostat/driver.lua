@@ -102,21 +102,9 @@ end
 function Adapter:refresh() end
 
 local thermostat = Thermostat.new(setmetatable({}, Adapter), {
-  api = 1,
+  api = 2,
   outputs = { temperature = TEMP_OUTPUT_BINDING },
-  setpoints = { "heat" },
-  hvacModes = { "Off", "Heat" },
-  hvacStates = { "Off", "Heat" },
-  holdModes = { "Off", "Until Next", "Permanent" },
   holds = "device",
-  schedule = "entries",
-  scheduleDefault = {
-    entries = 6,
-    heat = 27.8,
-    cool = 35,
-    names = { "Event 1", "Event 2", "Event 3", "Event 4", "Event 5", "Event 6" },
-    minutes = { 360, 540, 720, 780, 1020, 1380 },
-  },
 })
 
 --- What the thermostat takes.
@@ -125,10 +113,7 @@ local thermostat = Thermostat.new(setmetatable({}, Adapter), {
 local function deviceOf(settings)
   --- @type ThermostatDevice
   return {
-    setpoints = "heat",
     ranges = { heat = Device.range(settings) },
-    hvacModes = { "Off", "Heat" },
-    holdModes = { "Off", "Until Next", "Permanent" },
     schedule = type(settings.Schedules) == "table" and #settings.Schedules > 0,
     feedback = { waitMs = CONFIRM_MS, retryMs = RETRY_MS },
   }
