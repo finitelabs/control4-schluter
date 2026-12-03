@@ -257,6 +257,11 @@ Template for a new release entry (copy below the heading, fill in, uncomment):
 - Fixed a mode or setpoint change made soon after a schedule edit putting the
   old schedule back.
 
+### Changed
+
+- Changed choosing Heat while already in Heat to leave a hold in place. Set the
+  hold to Off to resume the schedule.
+
 ## v20261112 - 2026-11-12
 
 ### Fixed
