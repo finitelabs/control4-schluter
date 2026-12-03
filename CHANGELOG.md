@@ -18,6 +18,20 @@ Template for a new release entry (copy below the heading, fill in, uncomment):
 - Removed
 -->
 
+## Unreleased
+
+### Fixed
+
+- Fixed a Schluter thermostat set to Celsius in a Fahrenheit project switching
+  back to Fahrenheit after a driver update or a controller restart. The
+  thermostat now keeps the scale chosen in Navigator.
+- Fixed a schedule edit jumping back to its old value in the Control4 schedule
+  editor until Schluter applied it.
+- Fixed saving an unchanged schedule entry in a Celsius project rounding its
+  half-degree setpoint to a whole degree.
+- Fixed a mode or setpoint change made soon after a schedule edit putting the
+  old schedule back.
+
 <!-- #ifdef DRIVERCENTRAL -->
 
 ## v20261112 - 2026-11-12
