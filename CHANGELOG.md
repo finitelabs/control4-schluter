@@ -32,6 +32,15 @@ Template for a new release entry (copy below the heading, fill in, uncomment):
 - Fixed a mode or setpoint change made soon after a schedule edit putting the
   old schedule back.
 
+<!-- #ifdef OSS -->
+
+- Fixed the Prerelease Update Channel installing an older release when a newer
+  beta was out.
+- Fixed Update Drivers going back to an older release after Update Channel was
+  set to Production.
+
+<!-- #endif -->
+
 ### Changed
 
 - Changed choosing Heat while already in Heat to leave a hold in place. Set the
