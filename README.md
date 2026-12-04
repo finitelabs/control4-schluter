@@ -1,4 +1,4 @@
-<!-- Copyright 2026 Finite Labs, LLC. All rights reserved. -->
+<!-- Copyright 2026 Finite Labs, LLC. Licensed under the GNU AGPL-3.0. -->
 
 <img alt="Schluter" src="./images/header.png" width="500"/>
 
@@ -256,6 +256,10 @@ Template for a new release entry (copy below the heading, fill in, uncomment):
   half-degree setpoint to a whole degree.
 - Fixed a mode or setpoint change made soon after a schedule edit putting the
   old schedule back.
+- Fixed the Prerelease Update Channel installing an older release when a newer
+  beta was out.
+- Fixed Update Drivers going back to an older release after Update Channel was
+  set to Production.
 
 ### Changed
 
