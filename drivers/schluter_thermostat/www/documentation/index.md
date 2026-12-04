@@ -203,8 +203,8 @@ own behavior. To control a day independently, separate it from its group in the
 Schluter DITRA-HEAT WiFi app first.
 
 Setting a temperature outside the schedule puts the thermostat into a hold at
-that setpoint. Switch the mode back to Heat (or clear the hold) to resume the
-schedule.
+that setpoint. Set the hold to Off to resume the schedule. Turning the
+thermostat from Off back to Heat also resumes it.
 
 <!-- #ifdef DRIVERCENTRAL -->
 
