@@ -1,5 +1,5 @@
 # Changes here will be overwritten by Copier; NEVER EDIT MANUALLY
-_commit: v0.10.7
+_commit: v0.10.9
 _src_path: git@github.com:finitelabs/control4-driver-template.git
 cloud_diagnostics: true
 dc_pid: 0
@@ -11,6 +11,7 @@ extra_build_secrets: ''
 extra_required_checks: ''
 github_org: finitelabs
 icon_style: square
+numbered_releases: false
 primary_color: '#f78d1f'
 project_description: Control4 drivers for Schluter DITRA-HEAT integration. Connect
     your Control4 system to Schluter DITRA-HEAT-E-WiFi floor heating thermostats to
