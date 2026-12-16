@@ -348,6 +348,21 @@ T.eq("the account's goOffline", last(PROXY, "CONNECTION"), { CONNECTED = "false"
 T.eq("clears the serial number", updates["Serial ID"], "")
 T.eq("shows as Offline too", updates["Driver Status"], "Offline")
 
+T.section("another thermostat bound")
+handOver(thermostat())
+ReceivedFromProxy(PROXY, "SET_MODE_HOLD", { MODE = "Permanent" })
+proxied = {}
+local other = thermostat({ SerialNumber = "5678", Schedules = {} })
+other.Temperature = nil
+handOver(other)
+T.eq("shows its serial number", updates["Serial ID"], "5678")
+T.eq("connects", last(PROXY, "CONNECTION"), { CONNECTED = "true" })
+T.eq("with no temperature until it gives one", last(PROXY, "TEMPERATURE_CHANGED"), nil)
+ReceivedFromProxy(PROXY, "SET_SETPOINT_HEAT", { CELSIUS = "24" })
+w = written() or {}
+T.eq("a write right after goes out on its own settings", w.SerialNumber, "5678")
+T.eq("not on the last one's write", w.RegulationMode, 2)
+
 T.eq("no callback raised", clock.errors, {})
 clock.restore()
 T.finish()
