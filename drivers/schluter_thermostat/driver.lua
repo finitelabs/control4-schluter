@@ -42,6 +42,9 @@ local gInitialized = false
 --- The last thermostat object the account handed over. `nil` until the first handoff.
 --- @type table|nil
 local gDevice = nil
+--- The serial number last handed over, kept while offline.
+--- @type string|nil
+local gSerial = nil
 --- The settings last written, which later writes build on until a handoff shows them or CONFIRM_MS pass.
 --- @type { settings: table, at: integer }|nil
 local gWritten = nil
@@ -159,6 +162,14 @@ function RFP.updateThermostat(idBinding, _strCommand, tParams)
     return
   end
   device = device.Thermostat or device
+  -- Another thermostat was bound: what the last one reported and was sent isn't this one's. Told by its serial number,
+  -- since the account's handoff can come before this driver hears of the bind.
+  local serial = tostring(device.SerialNumber)
+  if gSerial and gSerial ~= serial then
+    gWritten = nil
+    thermostat:bound()
+  end
+  gSerial = serial
   gDevice = device
   if shows(device) then
     gWritten = nil
@@ -253,7 +264,7 @@ function OnDriverInit()
   C4:AllowExecute(true)
   --#endif
   gInitialized = false
-  gDevice, gWritten = nil, nil
+  gDevice, gSerial, gWritten = nil, nil, nil
   log:setLogName(C4:GetDeviceData(C4:GetDeviceID(), "name"))
   log:setLogLevel(Properties["Log Level"])
   log:setLogMode(Properties["Log Mode"])

@@ -31,6 +31,9 @@ Template for a new release entry (copy below the heading, fill in, uncomment):
   half-degree setpoint to a whole degree.
 - Fixed a mode or setpoint change made soon after a schedule edit putting the
   old schedule back.
+- Fixed a Schluter Thermostat connected to another thermostat showing the last
+  one's readings until the new one reported its own, and sending a change made
+  within a minute to the last one.
 
 <!-- #ifdef OSS -->
 
