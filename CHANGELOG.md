@@ -20,6 +20,19 @@ Template for a new release entry (copy below the heading, fill in, uncomment):
 
 ## Unreleased
 
+### Added
+
+- Added setting up thermostats by itself: a thermostat found on the account for
+  the first time gets its Schluter Thermostat driver, bound and in the room its
+  name names, with nothing to add by hand. A driver you delete isn't added back
+  unless you run the new Add Thermostats action, and an existing project gets
+  nothing added by the update.
+- Added an Add Thermostats action, which gives every thermostat on the account a
+  Schluter Thermostat driver, and marks the driver of a thermostat removed from
+  the account.
+- Added a Show Only in This Room action to the Schluter Thermostat, which keeps
+  it to the room it is in.
+
 ### Fixed
 
 - Fixed a Schluter thermostat set to Celsius in a Fahrenheit project switching

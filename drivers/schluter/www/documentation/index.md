@@ -86,14 +86,15 @@ only place credentials are entered and the only cloud connection that is opened.
 
 - Cloud sign-in with your Schluter DITRA-HEAT WiFi email and password
 - Automatic discovery of every thermostat on the account
-- One connection per thermostat, each bound to a companion thermostat driver
+- One companion thermostat driver per thermostat, added, bound, and placed in
+  its room when the thermostat is first found
 - Real-time state updates via the cloud's push notifications (no polling delay)
 
 ## Schluter Thermostat
 
-The companion driver. Add one per physical thermostat and bind it to a
-thermostat connection on the account driver. Each one appears in Control4 as a
-native thermostat with setpoint, mode, and schedule control.
+The companion driver. The account driver adds and binds one per physical
+thermostat. Each one appears in Control4 as a native thermostat with setpoint,
+mode, and schedule control.
 
 **Key features:**
 
@@ -117,7 +118,7 @@ it can be added.
 # <span style="color:#f78d1f">Installer Setup</span>
 
 > ⚠️ Only a **_single_** Schluter account driver instance is required per
-> Schluter account. Add one **Schluter Thermostat** driver per physical
+> Schluter account. It adds a **Schluter Thermostat** driver per physical
 > thermostat.
 
 <!-- #ifdef DRIVERCENTRAL -->
@@ -171,9 +172,11 @@ for setting it up.
    `Print` and re-enter the credentials, then check the Lua output window for
    details.
 
-1. For each thermostat you want to control, use the "Search" tab to add a
-   "Schluter Thermostat" driver. In the "Connections" tab, select the "Schluter"
-   driver and bind each discovered thermostat to a "Schluter Thermostat" driver.
+1. The driver then adds a "Schluter Thermostat" driver for each thermostat on
+   the account, binds it, names it after the thermostat, and puts it in the room
+   its name names. Each one shows in every room's Navigators until you run its
+   **Show Only in This Room** action. [Add Thermostats](#add-thermostats) does
+   the same on demand.
 
 <!-- #else -->
 
@@ -196,9 +199,11 @@ for setting it up.
    `Print` and re-enter the credentials, then check the Lua output window for
    details.
 
-1. For each thermostat you want to control, use the "Search" tab to add a
-   "Schluter Thermostat" driver. In the "Connections" tab, select the "Schluter"
-   driver and bind each discovered thermostat to a "Schluter Thermostat" driver.
+1. The driver then adds a "Schluter Thermostat" driver for each thermostat on
+   the account, binds it, names it after the thermostat, and puts it in the room
+   its name names. Each one shows in every room's Navigators until you run its
+   **Show Only in This Room** action. [Add Thermostats](#add-thermostats) does
+   the same on demand.
 
 <!-- #endif -->
 
@@ -319,6 +324,25 @@ the current version.
 Re-reads the account and refreshes the discovered thermostats and their
 connection bindings.
 
+#### Add Thermostats
+
+Adds a **Schluter Thermostat** driver for every thermostat on the account that
+doesn't have one, and binds it. Any Schluter Thermostat drivers already in the
+project that aren't bound are used first, and renamed for the thermostat. A new
+driver goes in the room whose name is in the thermostat's name as whole words
+(e.g. `Master Bathroom` for `Master Bathroom Floor`), or this driver's room when
+none is. It shows in every room's Navigators until its **Show Only in This
+Room** action is run.
+
+The driver does this by itself for a thermostat the first time it finds it on
+the account. A driver you delete is not added back unless you run Add
+Thermostats. A project set up before this version keeps the drivers it has, and
+gets none added by itself for thermostats it already had.
+
+A driver whose thermostat was removed from the account is renamed with
+` - REMOVED FROM SCHLUTER`; copy any programming from it and delete it. If the
+thermostat comes back, the next Add Thermostats restores the name.
+
 #### Reconnect
 
 Signs out and logs back in to the Schluter cloud without touching connection
@@ -357,10 +381,11 @@ Monitoring is Enabled.
 
 Once signed in, the driver creates one **provider** connection per thermostat on
 the account (binding class `SCHLUTER_THERMOSTAT`), named after the thermostat's
-room. Bind each to a **Schluter Thermostat** companion driver; that companion
-exposes the standard Control4 thermostat proxy for programming (setpoint, mode,
-schedule, temperature). This account driver has no directly programmable
-variables of its own. All thermostat control and feedback is on the companion.
+room. The driver binds each to a **Schluter Thermostat** companion driver; that
+companion exposes the standard Control4 thermostat proxy for programming
+(setpoint, mode, schedule, temperature). This account driver has no directly
+programmable variables of its own. All thermostat control and feedback is on the
+companion.
 
 <!-- #ifdef DRIVERCENTRAL -->
 

@@ -21,6 +21,7 @@ JSON = require("JSON")
 
 local log = require("lib.logging")
 local bindings = require("lib.bindings")
+local companions = require("lib.companions")
 local updateSettings = require("lib.update-settings")
 --#ifdef DRIVERCENTRAL
 local drivercentral = require("lib.drivercentral")
@@ -137,6 +138,13 @@ end
 
 -- ─── Thermostat discovery ──────────────────────────────────────────────────
 
+--- A thermostat's name: its room in the Schluter app, else its group, else its serial number.
+--- @param device table
+--- @return string
+local function thermostatName(device)
+  return device.Room or device.GroupName or ("Schluter " .. tostring(device.SerialNumber))
+end
+
 --- Store a thermostat object, ensure its provider binding exists, register a
 --- bind handler that (re)hands the device off when a companion connects, and
 --- push the current state to any companion already bound.
@@ -147,14 +155,8 @@ local function ingestThermostat(device)
     return
   end
   gState.devices[serial] = device
-  local binding = bindings:getOrAddDynamicBinding(
-    NS,
-    serial,
-    "PROXY",
-    true,
-    device.Room or device.GroupName or ("Schluter " .. serial),
-    constants.THERMOSTAT_CLASS
-  )
+  local binding =
+    bindings:getOrAddDynamicBinding(NS, serial, "PROXY", true, thermostatName(device), constants.THERMOSTAT_CLASS)
   if binding then
     -- OnBindingChanged is dispatched per binding id (see OBC in handlers.lua):
     -- hand off the current device whenever a companion binds.
@@ -170,6 +172,89 @@ end
 --- The connected status line for a given thermostat count.
 local function connectedStatus(count)
   return string.format("Connected (%d thermostat%s)", count, count == 1 and "" or "s")
+end
+
+-- ─── Companion drivers ─────────────────────────────────────────────────────
+
+local COMPANION_DRIVER = "schluter_thermostat.c4z"
+--- The companion's consumer binding for this driver's thermostat bindings.
+local COMPANION_BINDING = 5002
+local REMOVED_SUFFIX = " - REMOVED FROM SCHLUTER"
+
+--- Set once a read has listed the account's thermostats, so Add Thermostats can tell a thermostat that left the
+--- account from one not read yet.
+local gListed = false
+
+--- The thermostats a setup by itself started with since start, so a read that lists no new one starts none.
+--- @type table<string, boolean>
+local gOffered = {}
+
+--- Give the account's thermostats a companion driver each: the one it had, an unconnected one in the project, renamed
+--- for the thermostat, or a new one in the room its name names, else this driver's. One at a time, a few seconds
+--- apart. By itself, only thermostats not set up before get one, so a companion the integrator deletes stays deleted;
+--- Add Thermostats gives every thermostat one.
+--- @param auto? boolean Whether this driver started it, not the Add Thermostats action.
+--- @return boolean started Whether a setup started: not while another runs or before the account is read.
+local function addThermostats(auto)
+  if companions.running then
+    if not auto then
+      log:info("Add Thermostats is already running")
+    end
+    return false
+  end
+  if not client:isAuthenticated() or not gListed then
+    if not auto then
+      C4:UpdateProperty("Driver Status", "Sign in before adding thermostats")
+    end
+    return false
+  end
+  -- A thermostat no longer on the account has its companion renamed, so the integrator can find and delete it.
+  local gone = {}
+  for serial, binding in pairs(bindings:getDynamicBindings(NS)) do
+    gone[binding.bindingId] = gState.devices[serial] == nil
+  end
+  companions:markGone(gone, REMOVED_SUFFIX)
+  local needs = {}
+  for serial, device in pairs(gState.devices) do
+    local binding = bindings:getDynamicBinding(NS, serial)
+    if binding then
+      local name = thermostatName(device)
+      needs[#needs + 1] = {
+        binding = binding.bindingId,
+        file = COMPANION_DRIVER,
+        consumer = COMPANION_BINDING,
+        class = constants.THERMOSTAT_CLASS,
+        name = name,
+        room = companions.roomNamed(name),
+        key = serial,
+      }
+    end
+  end
+  table.sort(needs, function(a, b)
+    return a.name < b.name
+  end)
+  local options = {
+    spares = "any",
+    renameSpares = true,
+    progress = function(done, total)
+      C4:UpdateProperty("Driver Status", string.format("Adding thermostat %d of %d...", done, total))
+    end,
+  }
+  local run = auto and companions:setupNew(needs, options) or companions:setup(needs, options)
+  run:next(function(result)
+    if #result.missing > 0 then
+      C4:UpdateProperty("Driver Status", "Load the Schluter Thermostat driver on the controller first")
+    elseif result.failed > 0 then
+      C4:UpdateProperty("Driver Status", string.format("%d thermostat(s) got no driver", result.failed))
+    elseif not auto and result.kept == #needs and #needs > 0 then
+      C4:UpdateProperty("Driver Status", "Every thermostat already has a driver")
+    else
+      C4:UpdateProperty("Driver Status", connectedStatus(TableLength(gState.devices)))
+    end
+  end, function(err)
+    log:warn("Add Thermostats failed: %s", tostring(err))
+  end)
+  return true
 end
 
 --- How many thermostats we currently hold.
@@ -201,10 +286,21 @@ local function refreshThermostats()
     end
     gRefreshAccepted = refreshId
     gSessionWorked, gRefusedBackoffS = true, nil
+    gListed = true
+    local listed, fresh = {}, false
     for _, device in ipairs(list) do
+      local serial = tostring(device.SerialNumber)
+      listed[serial] = true
+      fresh = fresh or not gOffered[serial]
       ingestThermostat(device)
     end
     C4:UpdateProperty("Driver Status", connectedStatus(#list))
+    -- A thermostat counts as offered only once a setup started with it, not while another ran.
+    if fresh and addThermostats(true) then
+      for serial in pairs(listed) do
+        gOffered[serial] = true
+      end
+    end
   end, function(err)
     log:warn("refreshThermostats failed: %s", err)
     -- The notification long-poll keeps known thermostats current and drives this
@@ -578,6 +674,15 @@ function EC.Refresh_Thermostats()
   refreshThermostats()
 end
 
+function EC.Add_Thermostats()
+  log:trace("EC.Add_Thermostats()")
+  if not licensed() then
+    log:print("No active license: the Schluter account stays stopped")
+    return
+  end
+  addThermostats()
+end
+
 --- Drop the current session and log in again. Unlike Reset Driver, this leaves
 --- the dynamic companion bindings (and cached devices) untouched.
 function EC.Reconnect()
@@ -590,7 +695,9 @@ function EC.Reset_Driver(tParams)
   log:trace("EC.Reset_Driver()")
   if (tParams or {})["Are You Sure?"] == "Yes" then
     bindings:reset()
+    companions:reset()
     gState.devices = {}
+    gOffered, gListed = {}, false
     client:logout()
     C4:UpdateProperty("Login Status", "")
     --#ifdef DRIVERCENTRAL
@@ -673,6 +780,12 @@ function OnDriverLateInit()
   if not CheckMinimumVersion("Driver Status") then
     return
   end
+  -- Thermostats with a binding already, from before this driver kept a record, are set up already or by hand.
+  local known = {}
+  for serial in pairs(bindings:getDynamicBindings(NS)) do
+    known[#known + 1] = serial
+  end
+  companions:begin(known)
 
   -- The router runs each handler in its own xpcall and reports its error, so the rest still run.
   for p, _ in pairs(Properties) do

@@ -141,6 +141,10 @@
         <command>Refresh_Thermostats</command>
       </action>
       <action>
+        <name>Add Thermostats</name>
+        <command>Add_Thermostats</command>
+      </action>
+      <action>
         <name>Reconnect</name>
         <command>Reconnect</command>
       </action>
