@@ -674,8 +674,7 @@ function EC.Refresh_Thermostats()
   refreshThermostats()
 end
 
---- Drop the current session and log in again. Unlike Reset Driver, this leaves
---- the dynamic companion bindings (and cached devices) untouched.
+--- Give every thermostat on the account a companion driver, as the driver does by itself for a new one.
 function EC.Add_Thermostats()
   log:trace("EC.Add_Thermostats()")
   if not licensed() then
@@ -685,6 +684,8 @@ function EC.Add_Thermostats()
   addThermostats()
 end
 
+--- Drop the current session and log in again. Unlike Reset Driver, this leaves
+--- the dynamic companion bindings (and cached devices) untouched.
 function EC.Reconnect()
   log:trace("EC.Reconnect()")
   client:logout()
