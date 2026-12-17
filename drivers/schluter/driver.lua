@@ -674,7 +674,6 @@ function EC.Refresh_Thermostats()
   refreshThermostats()
 end
 
---- Give every thermostat on the account a companion driver, as the driver does by itself for a new one.
 function EC.Add_Thermostats()
   log:trace("EC.Add_Thermostats()")
   if not licensed() then
