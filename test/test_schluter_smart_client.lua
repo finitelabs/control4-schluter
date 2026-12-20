@@ -488,4 +488,22 @@ T.eq(
 )
 T.eq("and waited out", Properties["Driver Status"], "Not connected; retrying in 300s")
 
+T.section("a first read that fails")
+reset()
+Properties["Schluter App"] = "Schluter DITRA-HEAT-E-WiFi"
+OPC.Schluter_App(Properties["Schluter App"])
+Properties["Schluter App"] = "Schluter Smart Thermostat"
+OPC.Schluter_App(Properties["Schluter App"])
+cloud.fail["^/devices"] = { reject = "timeout" }
+fire("SchluterLogin")
+cloud.fail = {}
+T.eq("is signed in", Properties["Login Status"], "Logged In")
+require("lib.companions").running = false
+fire("SchluterPoll")
+T.eq(
+  "is made up by the next poll, which sets up the thermostat",
+  Properties["Driver Status"],
+  "Adding thermostat 1 of 1..."
+)
+
 T.finish()
