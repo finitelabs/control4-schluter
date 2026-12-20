@@ -34,6 +34,13 @@ shape (the legacy shape documented below), so the drivers are backend-agnostic.
   shape. Skeleton pending a ClientID from NuHeat; two `TODO(oauth)` items (grant type,
   ThermostatModel field names/units) must be confirmed against a live account.
 
+- **`schluter.client.smart`**: the Smart Thermostat app's API at `schluterditraheat.com`,
+  which the DITRA-HEAT-E-RS1 uses. Selected by the account driver's Schluter App property.
+  The endpoints are listed at the top of `src/schluter/client/smart.lua`. Its modes map to
+  the canonical `ScheduleMode`: `auto` 1, `autoBypass` 2, `manual` 3, and `off` and
+  `frostProtection` to 3 at `MinTemp`. It pushes nothing, so `getNotification` polls every
+  five minutes and resolves with every thermostat.
+
 Contract: `authenticate` · `isAuthenticated` · `logout` · `getThermostats` ·
 `getThermostat` · `setThermostat` · `getSchedule` · `setSchedule` · `getNotification`
 (legacy long-polls; oauth polls on an interval).
