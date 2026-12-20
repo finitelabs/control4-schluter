@@ -87,6 +87,7 @@ connection that is opened.
 - Automatic discovery of every thermostat on the account
 - One companion thermostat driver per thermostat, added, bound, and placed in
   its room when the thermostat is first found
+- Changes made at a DITRA-HEAT-E-WiFi or in its app show as they happen; those
   on a DITRA-HEAT-E-RS1 show within five minutes
 
 ## Schluter Thermostat
