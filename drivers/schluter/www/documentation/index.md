@@ -22,15 +22,12 @@ ______________________________________________________________________
 > DISCLAIMER: This software is neither affiliated with nor endorsed by either
 > Control4 or Schluter-Systems.
 
-Integrate [Schluter DITRA-HEAT-E-WiFi](https://www.schluter.com) floor-heating
-thermostats into Control4. This account driver signs in to your Schluter
-DITRA-HEAT WiFi account, discovers every thermostat on it, and exposes each one
-as a connection you bind to a companion **Schluter Thermostat** driver, which
-appears in Control4 as a native thermostat with setpoint, mode, and schedule
-control.
-
-Schluter DITRA-HEAT is built on the OJ Electronics cloud platform, so this
-driver talks to the same REST API the Schluter DITRA-HEAT WiFi app uses.
+Integrate [Schluter DITRA-HEAT](https://www.schluter.com) floor-heating
+thermostats into Control4: the DITRA-HEAT-E-WiFi and the DITRA-HEAT-E-RS1 Smart
+Thermostat. This account driver signs in to your Schluter account, discovers
+every thermostat on it, and exposes each one as a connection you bind to a
+companion **Schluter Thermostat** driver, which appears in Control4 as a native
+thermostat with setpoint, mode, and schedule control.
 
 # <span style="color:#f78d1f">Index</span>
 
@@ -68,27 +65,29 @@ driver talks to the same REST API the Schluter DITRA-HEAT WiFi app uses.
 # <span style="color:#f78d1f">System Requirements</span>
 
 - Control4 OS 3.3.0 or later
-- A Schluter DITRA-HEAT-E-WiFi account with at least one thermostat set up in
-  the [Schluter DITRA-HEAT WiFi app](https://ditra-heat-e-wifi.schluter.com)
+- A Schluter account with at least one thermostat set up in its app: the
+  [Schluter DITRA-HEAT-E-WiFi app](https://ditra-heat-e-wifi.schluter.com) or
+  the [Schluter Smart Thermostat app](https://schluterditraheat.com)
 - Internet access from the Control4 controller
 
 # <span style="color:#f78d1f">Included Drivers</span>
 
 ## Schluter
 
-The account driver, and the driver to add first. Enter your Schluter DITRA-HEAT
-WiFi account email and password and it signs in to the cloud, discovers every
-thermostat on the account, and creates a connection for each one. The **Schluter
-Thermostat** drivers bind to those connections, so the account driver is the
-only place credentials are entered and the only cloud connection that is opened.
+The account driver, and the driver to add first. Choose the app your thermostats
+are set up in and enter that account's email and password. It signs in to the
+cloud, discovers every thermostat on the account, and creates a connection for
+each one. The **Schluter Thermostat** drivers bind to those connections, so the
+account driver is the only place credentials are entered and the only cloud
+connection that is opened.
 
 **Key features:**
 
-- Cloud sign-in with your Schluter DITRA-HEAT WiFi email and password
+- Cloud sign-in with your Schluter account email and password
 - Automatic discovery of every thermostat on the account
 - One companion thermostat driver per thermostat, added, bound, and placed in
   its room when the thermostat is first found
-- Real-time state updates via the cloud's push notifications (no polling delay)
+  on a DITRA-HEAT-E-RS1 show within five minutes
 
 ## Schluter Thermostat
 
@@ -106,10 +105,13 @@ mode, and schedule control.
 
 # <span style="color:#f78d1f">Compatibility</span>
 
-This driver works with Schluter DITRA-HEAT-E-WiFi thermostats (DITRA-HEAT-E-RS1
-/ DITRA-HEAT-E-RT1) managed through the Schluter DITRA-HEAT WiFi app. Because
-Schluter DITRA-HEAT shares the OJ Electronics cloud platform with sibling
-brands, the underlying API is the same one used by those apps.
+| Thermostat        | App                        |
+| ----------------- | -------------------------- |
+| DITRA-HEAT-E-WiFi | Schluter DITRA-HEAT-E-WiFi |
+| DITRA-HEAT-E-RS1  | Schluter Smart Thermostat  |
+
+The two apps have separate accounts. For a home with both thermostats, add one
+**Schluter** driver for each account.
 
 If you have a model that works and is not listed, please
 [open an issue](https://github.com/finitelabs/control4-schluter/issues/new) so
@@ -163,8 +165,9 @@ for setting it up.
    in the "System Design" tab and perform the "Check Drivers" action.
    <br><img alt="Check Drivers" src="./images/check-drivers.png" width="300"/>
 
-1. Configure the [Account Settings](#account-settings) with your Schluter email
-   and password.
+1. In the [Account Settings](#account-settings), choose the
+   [`Schluter App`](#schluter-app--schluter-ditra-heat-e-wifi--schluter-smart-thermostat-)
+   your thermostats are set up in, then enter your Schluter email and password.
 
 1. After a few moments the [`Driver Status`](#driver-status-read-only) will
    display `Connected` with the number of thermostats found. If it fails, set
@@ -190,8 +193,9 @@ for setting it up.
 1. Use the "Search" tab to find the "Schluter" driver and add it to your
    project.
 
-1. Configure the [Account Settings](#account-settings) with your Schluter email
-   and password.
+1. In the [Account Settings](#account-settings), choose the
+   [`Schluter App`](#schluter-app--schluter-ditra-heat-e-wifi--schluter-smart-thermostat-)
+   your thermostats are set up in, then enter your Schluter email and password.
 
 1. After a few moments the [`Driver Status`](#driver-status-read-only) will
    display `Connected` with the number of thermostats found. If it fails, set
@@ -243,13 +247,23 @@ releases.
 
 #### Account Settings
 
+##### Schluter App \[ **_Schluter DITRA-HEAT-E-WiFi_** | Schluter Smart Thermostat \]
+
+The phone app your thermostats are set up in. Choose `Schluter Smart Thermostat`
+for the DITRA-HEAT-E-RS1. The account in `Email` and `Password` must be one from
+that app.
+
 ##### Email
 
-The email address for your Schluter DITRA-HEAT WiFi account.
+The email address for your Schluter account.
 
 ##### Password
 
-The password for your Schluter DITRA-HEAT WiFi account.
+The password for your Schluter account.
+
+> The Schluter Smart Thermostat service allows only a few sign-ins to an account
+> at once. If `Login Status` shows `Too many Schluter sessions`, sign out of the
+> app or website on devices you no longer use. The driver tries again by itself.
 
 ##### Login Status (read-only)
 

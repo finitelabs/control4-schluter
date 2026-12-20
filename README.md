@@ -9,15 +9,12 @@ ______________________________________________________________________
 > DISCLAIMER: This software is neither affiliated with nor endorsed by either
 > Control4 or Schluter-Systems.
 
-Integrate [Schluter DITRA-HEAT-E-WiFi](https://www.schluter.com) floor-heating
-thermostats into Control4. This account driver signs in to your Schluter
-DITRA-HEAT WiFi account, discovers every thermostat on it, and exposes each one
-as a connection you bind to a companion **Schluter Thermostat** driver, which
-appears in Control4 as a native thermostat with setpoint, mode, and schedule
-control.
-
-Schluter DITRA-HEAT is built on the OJ Electronics cloud platform, so this
-driver talks to the same REST API the Schluter DITRA-HEAT WiFi app uses.
+Integrate [Schluter DITRA-HEAT](https://www.schluter.com) floor-heating
+thermostats into Control4: the DITRA-HEAT-E-WiFi and the DITRA-HEAT-E-RS1 Smart
+Thermostat. This account driver signs in to your Schluter account, discovers
+every thermostat on it, and exposes each one as a connection you bind to a
+companion **Schluter Thermostat** driver, which appears in Control4 as a native
+thermostat with setpoint, mode, and schedule control.
 
 # <span style="color:#f78d1f">Index</span>
 
@@ -45,33 +42,35 @@ driver talks to the same REST API the Schluter DITRA-HEAT WiFi app uses.
 # <span style="color:#f78d1f">System Requirements</span>
 
 - Control4 OS 3.3.0 or later
-- A Schluter DITRA-HEAT-E-WiFi account with at least one thermostat set up in
-  the [Schluter DITRA-HEAT WiFi app](https://ditra-heat-e-wifi.schluter.com)
+- A Schluter account with at least one thermostat set up in its app: the
+  [Schluter DITRA-HEAT-E-WiFi app](https://ditra-heat-e-wifi.schluter.com) or
+  the [Schluter Smart Thermostat app](https://schluterditraheat.com)
 - Internet access from the Control4 controller
 
 # <span style="color:#f78d1f">Included Drivers</span>
 
 ## Schluter
 
-The account driver, and the driver to add first. Enter your Schluter DITRA-HEAT
-WiFi account email and password and it signs in to the cloud, discovers every
-thermostat on the account, and creates a connection for each one. The **Schluter
-Thermostat** drivers bind to those connections, so the account driver is the
-only place credentials are entered and the only cloud connection that is opened.
+The account driver, and the driver to add first. Choose the app your thermostats
+are set up in and enter that account's email and password. It signs in to the
+cloud, discovers every thermostat on the account, and creates a connection for
+each one. The **Schluter Thermostat** drivers bind to those connections, so the
+account driver is the only place credentials are entered and the only cloud
+connection that is opened.
 
 **Key features:**
 
-- Cloud sign-in with your Schluter DITRA-HEAT WiFi email and password
+- Cloud sign-in with your Schluter account email and password
 - Automatic discovery of every thermostat on the account
-- One companion thermostat driver per thermostat, added, bound, and placed in
-  its room when the thermostat is first found
-- Real-time state updates via the cloud's push notifications (no polling delay)
+- One connection per thermostat, each bound to a companion thermostat driver
+- Changes made at a DITRA-HEAT-E-WiFi or in its app show as they happen; those
+  on a DITRA-HEAT-E-RS1 show within five minutes
 
 ## Schluter Thermostat
 
-The companion driver. The account driver adds and binds one per physical
-thermostat. Each one appears in Control4 as a native thermostat with setpoint,
-mode, and schedule control.
+The companion driver. Add one per physical thermostat and bind it to a
+thermostat connection on the account driver. Each one appears in Control4 as a
+native thermostat with setpoint, mode, and schedule control.
 
 **Key features:**
 
@@ -83,10 +82,13 @@ mode, and schedule control.
 
 # <span style="color:#f78d1f">Compatibility</span>
 
-This driver works with Schluter DITRA-HEAT-E-WiFi thermostats (DITRA-HEAT-E-RS1
-/ DITRA-HEAT-E-RT1) managed through the Schluter DITRA-HEAT WiFi app. Because
-Schluter DITRA-HEAT shares the OJ Electronics cloud platform with sibling
-brands, the underlying API is the same one used by those apps.
+| Thermostat        | App                        |
+| ----------------- | -------------------------- |
+| DITRA-HEAT-E-WiFi | Schluter DITRA-HEAT-E-WiFi |
+| DITRA-HEAT-E-RS1  | Schluter Smart Thermostat  |
+
+The two apps have separate accounts. For a home with both thermostats, add one
+**Schluter** driver for each account.
 
 If you have a model that works and is not listed, please
 [open an issue](https://github.com/finitelabs/control4-schluter/issues/new) so
@@ -95,7 +97,7 @@ it can be added.
 # <span style="color:#f78d1f">Installer Setup</span>
 
 > ⚠️ Only a **_single_** Schluter account driver instance is required per
-> Schluter account. It adds a **Schluter Thermostat** driver per physical
+> Schluter account. Add one **Schluter Thermostat** driver per physical
 > thermostat.
 
 ## Driver Installation
@@ -110,8 +112,9 @@ it can be added.
 1. Use the "Search" tab to find the "Schluter" driver and add it to your
    project.
 
-1. Configure the [Account Settings](#account-settings) with your Schluter email
-   and password.
+1. In the [Account Settings](#account-settings), choose the
+   [`Schluter App`](#schluter-app--schluter-ditra-heat-e-wifi--schluter-smart-thermostat-)
+   your thermostats are set up in, then enter your Schluter email and password.
 
 1. After a few moments the [`Driver Status`](#driver-status-read-only) will
    display `Connected` with the number of thermostats found. If it fails, set
@@ -119,11 +122,9 @@ it can be added.
    `Print` and re-enter the credentials, then check the Lua output window for
    details.
 
-1. The driver then adds a "Schluter Thermostat" driver for each thermostat on
-   the account, binds it, names it after the thermostat, and puts it in the room
-   its name names. Each one shows in every room's Navigators until you run its
-   **Show Only in This Room** action. [Add Thermostats](#add-thermostats) does
-   the same on demand.
+1. For each thermostat you want to control, use the "Search" tab to add a
+   "Schluter Thermostat" driver. In the "Connections" tab, select the "Schluter"
+   driver and bind each discovered thermostat to a "Schluter Thermostat" driver.
 
 Each companion driver includes its own documentation accessible from within
 Composer Pro. Refer to the **Schluter Thermostat** driver documentation for its
@@ -146,13 +147,23 @@ releases.
 
 #### Account Settings
 
+##### Schluter App \[ **_Schluter DITRA-HEAT-E-WiFi_** | Schluter Smart Thermostat \]
+
+The phone app your thermostats are set up in. Choose `Schluter Smart Thermostat`
+for the DITRA-HEAT-E-RS1. The account in `Email` and `Password` must be one from
+that app.
+
 ##### Email
 
-The email address for your Schluter DITRA-HEAT WiFi account.
+The email address for your Schluter account.
 
 ##### Password
 
-The password for your Schluter DITRA-HEAT WiFi account.
+The password for your Schluter account.
+
+> The Schluter Smart Thermostat service allows only a few sign-ins to an account
+> at once. If `Login Status` shows `Too many Schluter sessions`, sign out of the
+> app or website on devices you no longer use. The driver tries again by itself.
 
 ##### Login Status (read-only)
 
@@ -189,25 +200,6 @@ the current version.
 Re-reads the account and refreshes the discovered thermostats and their
 connection bindings.
 
-#### Add Thermostats
-
-Adds a **Schluter Thermostat** driver for every thermostat on the account that
-doesn't have one, and binds it. Any Schluter Thermostat drivers already in the
-project that aren't bound are used first, and renamed for the thermostat. A new
-driver goes in the room whose name is in the thermostat's name as whole words
-(e.g. `Master Bathroom` for `Master Bathroom Floor`), or this driver's room when
-none is. It shows in every room's Navigators until its **Show Only in This
-Room** action is run.
-
-The driver does this by itself for a thermostat the first time it finds it on
-the account. A driver you delete is not added back unless you run Add
-Thermostats. A project set up before this version keeps the drivers it has, and
-gets none added by itself for thermostats it already had.
-
-A driver whose thermostat was removed from the account is renamed with
-` - REMOVED FROM SCHLUTER`; copy any programming from it and delete it. If the
-thermostat comes back, the next Add Thermostats restores the name.
-
 #### Reconnect
 
 Signs out and logs back in to the Schluter cloud without touching connection
@@ -231,11 +223,10 @@ or renamed on the account.
 
 Once signed in, the driver creates one **provider** connection per thermostat on
 the account (binding class `SCHLUTER_THERMOSTAT`), named after the thermostat's
-room. The driver binds each to a **Schluter Thermostat** companion driver; that
-companion exposes the standard Control4 thermostat proxy for programming
-(setpoint, mode, schedule, temperature). This account driver has no directly
-programmable variables of its own. All thermostat control and feedback is on the
-companion.
+room. Bind each to a **Schluter Thermostat** companion driver; that companion
+exposes the standard Control4 thermostat proxy for programming (setpoint, mode,
+schedule, temperature). This account driver has no directly programmable
+variables of its own. All thermostat control and feedback is on the companion.
 
 # <span style="color:#f78d1f">Support</span>
 
@@ -270,16 +261,9 @@ Template for a new release entry (copy below the heading, fill in, uncomment):
 
 ### Added
 
-- Added setting up thermostats by itself: a thermostat found on the account for
-  the first time gets its Schluter Thermostat driver, bound and in the room its
-  name names, with nothing to add by hand. A driver you delete isn't added back
-  unless you run the new Add Thermostats action, and an existing project gets
-  nothing added by the update.
-- Added an Add Thermostats action, which gives every thermostat on the account a
-  Schluter Thermostat driver, and marks the driver of a thermostat removed from
-  the account.
-- Added a Show Only in This Room action to the Schluter Thermostat, which keeps
-  it to the room it is in.
+- Added support for the DITRA-HEAT-E-RS1 Smart Thermostat. Set the new Schluter
+  App property to Schluter Smart Thermostat. Earlier versions listed the RS1 as
+  supported but could not sign in to its account.
 
 ### Fixed
 

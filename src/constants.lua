@@ -12,6 +12,10 @@ M.API_MODE = "legacy"
 M.LEGACY_HOST = "https://ditra-heat-e-wifi.schluter.com"
 M.LEGACY_APPLICATION = 7
 
+--- The account driver's "Schluter App" property value for the Smart Thermostat app,
+--- whose accounts are on a cloud of their own (schluter.client.smart).
+M.SMART_APP = "Schluter Smart Thermostat"
+
 --- C4:SetPropertyAttribs values used by lib.values / lib.utils for runtime
 --- property visibility.
 M.SHOW_PROPERTY = 0
