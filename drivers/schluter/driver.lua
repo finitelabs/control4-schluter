@@ -277,6 +277,39 @@ local function addThermostats(auto)
   return true
 end
 
+--- Take a read of the account's thermostats, and give any new one a companion driver.
+--- @param list table[]
+--- @param whole boolean The read is the whole account, so a thermostat it doesn't list goes offline.
+local function takeList(list, whole)
+  gSessionWorked, gRefusedBackoffS = true, nil
+  gListed = true
+  local listed, fresh = {}, false
+  for _, device in ipairs(list) do
+    local serial = tostring(device.SerialNumber)
+    listed[serial] = true
+    fresh = fresh or not gOffered[serial]
+    ingestThermostat(device)
+  end
+  if whole then
+    for serial in pairs(gState.devices) do
+      if not listed[serial] then
+        gState.devices[serial] = nil
+        local binding = bindings:getDynamicBinding(NS, serial)
+        if binding then
+          SendToProxy(binding.bindingId, CMD.GO_OFFLINE, {})
+        end
+      end
+    end
+  end
+  C4:UpdateProperty("Driver Status", connectedStatus(#list))
+  -- A thermostat counts as offered only once a setup started with it, not while another ran.
+  if fresh and addThermostats(true) then
+    for serial in pairs(listed) do
+      gOffered[serial] = true
+    end
+  end
+end
+
 --- How many thermostats we currently hold.
 local function thermostatCount()
   local count = 0
@@ -306,22 +339,7 @@ local function refreshThermostats(full)
       return
     end
     gRefreshAccepted = refreshId
-    gSessionWorked, gRefusedBackoffS = true, nil
-    gListed = true
-    local listed, fresh = {}, false
-    for _, device in ipairs(list) do
-      local serial = tostring(device.SerialNumber)
-      listed[serial] = true
-      fresh = fresh or not gOffered[serial]
-      ingestThermostat(device)
-    end
-    C4:UpdateProperty("Driver Status", connectedStatus(#list))
-    -- A thermostat counts as offered only once a setup started with it, not while another ran.
-    if fresh and addThermostats(true) then
-      for serial in pairs(listed) do
-        gOffered[serial] = true
-      end
-    end
+    takeList(list, false)
   end, function(err)
     log:warn("refreshThermostats failed: %s", err)
     -- The notification long-poll keeps known thermostats current and drives this
@@ -342,21 +360,7 @@ end
 local function ingestAccount(list)
   gRefreshIssued = gRefreshIssued + 1
   gRefreshAccepted = gRefreshIssued
-  local listed = {}
-  for _, device in ipairs(list) do
-    listed[tostring(device.SerialNumber)] = true
-    ingestThermostat(device)
-  end
-  for serial in pairs(gState.devices) do
-    if not listed[serial] then
-      gState.devices[serial] = nil
-      local binding = bindings:getDynamicBinding(NS, serial)
-      if binding then
-        SendToProxy(binding.bindingId, CMD.GO_OFFLINE, {})
-      end
-    end
-  end
-  C4:UpdateProperty("Driver Status", connectedStatus(#list))
+  takeList(list, true)
 end
 
 -- ─── Real-time notification long-poll ──────────────────────────────────────
@@ -944,6 +948,7 @@ function OPC.Schluter_App()
     return
   end
   gState.devices = {}
+  gOffered, gListed = {}, false
   dropAccount()
   login()
 end
