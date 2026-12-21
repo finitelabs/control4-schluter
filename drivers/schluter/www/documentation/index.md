@@ -146,7 +146,7 @@ for setting it up.
 
 1. Extract and
    [install](https://www.control4.com/help/c4/software/cpro/dealer-composer-help/content/composerpro_userguide/adding_drivers_manually.htm)
-   all `.c4z` files.
+   `schluter.c4z`. The **Schluter Thermostat** driver comes with it.
 
 1. Use the "Search" tab to find the "Schluter" driver and add it to your
    project.
@@ -185,7 +185,7 @@ for setting it up.
 
 1. Extract and
    [install](https://www.control4.com/help/c4/software/cpro/dealer-composer-help/content/composerpro_userguide/adding_drivers_manually.htm)
-   all `.c4z` files.
+   `schluter.c4z`. The **Schluter Thermostat** driver comes with it.
 
 1. Use the "Search" tab to find the "Schluter" driver and add it to your
    project.

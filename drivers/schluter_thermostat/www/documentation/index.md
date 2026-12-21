@@ -94,6 +94,8 @@ its [Show Only in This Room](#show-only-in-this-room) action.
 
 To add one by hand instead:
 
+1. Install `schluter_thermostat.c4z` from the same download as the **Schluter**
+   driver.
 1. In Composer Pro, add the **Schluter Thermostat** driver to your project.
 1. In the "Connections" tab, bind this driver's **Schluter Thermostat**
    connection to the thermostat exposed by the **Schluter** account driver.
