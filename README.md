@@ -105,7 +105,7 @@ it can be added.
 
 1. Extract and
    [install](https://www.control4.com/help/c4/software/cpro/dealer-composer-help/content/composerpro_userguide/adding_drivers_manually.htm)
-   all `.c4z` files.
+   `schluter.c4z`. The **Schluter Thermostat** driver comes with it.
 
 1. Use the "Search" tab to find the "Schluter" driver and add it to your
    project.
@@ -306,6 +306,8 @@ Template for a new release entry (copy below the heading, fill in, uncomment):
 
 - Changed choosing Heat while already in Heat to leave a hold in place. Set the
   hold to Off to resume the schedule.
+- Changed the Schluter driver to include the Schluter Thermostat driver, so one
+  file is installed and updating it updates the thermostats too.
 
 ## v20261112 - 2026-11-12
 

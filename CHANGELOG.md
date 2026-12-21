@@ -63,6 +63,8 @@ Template for a new release entry (copy below the heading, fill in, uncomment):
 
 - Changed choosing Heat while already in Heat to leave a hold in place. Set the
   hold to Off to resume the schedule.
+- Changed the Schluter driver to include the Schluter Thermostat driver, so one
+  file is installed and updating it updates the thermostats too.
 
 <!-- #ifdef DRIVERCENTRAL -->
 

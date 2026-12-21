@@ -6,7 +6,7 @@ dc_pid: 0
 distributions:
 - oss
 - drivercentral
-embedded_drivers: ''
+embedded_drivers: schluter:schluter_thermostat
 extra_build_secrets: ''
 extra_required_checks: ''
 github_org: finitelabs

@@ -22,6 +22,7 @@ JSON = require("JSON")
 local log = require("lib.logging")
 local bindings = require("lib.bindings")
 local companions = require("lib.companions")
+local embedded = require("lib.embedded")
 local updateSettings = require("lib.update-settings")
 --#ifdef DRIVERCENTRAL
 local drivercentral = require("lib.drivercentral")
@@ -786,6 +787,7 @@ function OnDriverLateInit()
     known[#known + 1] = serial
   end
   companions:begin(known)
+  embedded:install()
 
   -- The router runs each handler in its own xpcall and reports its error, so the rest still run.
   for p, _ in pairs(Properties) do
