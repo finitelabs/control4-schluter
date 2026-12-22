@@ -117,7 +117,7 @@ Displays the current status of the driver.
 | Status                   | Meaning                                                                                                                                                                    |
 | ------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `Online`                 | The thermostat is connected.                                                                                                                                               |
-| `Offline`                | Schluter reports the thermostat offline, or the **Schluter** driver isn't signed in. Check the thermostat's Wi-Fi and that driver's status.                                |
+| `Offline`                | Schluter reports the thermostat offline, or it was removed from the account. Check the thermostat's Wi-Fi and that it still shows in the Schluter app.                     |
 | `Waiting for thermostat` | Nothing has come from the **Schluter** driver yet. Check that the [Schluter Thermostat](#schluter-thermostat-consumer) connection is bound and that driver is `Connected`. |
 
 </div>
