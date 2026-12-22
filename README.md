@@ -9,15 +9,10 @@ ______________________________________________________________________
 > DISCLAIMER: This software is neither affiliated with nor endorsed by either
 > Control4 or Schluter-Systems.
 
-Integrate [Schluter DITRA-HEAT-E-WiFi](https://www.schluter.com) floor-heating
-thermostats into Control4. This account driver signs in to your Schluter
-DITRA-HEAT WiFi account, discovers every thermostat on it, and exposes each one
-as a connection you bind to a companion **Schluter Thermostat** driver, which
-appears in Control4 as a native thermostat with setpoint, mode, and schedule
-control.
-
-Schluter DITRA-HEAT is built on the OJ Electronics cloud platform, so this
-driver talks to the same REST API the Schluter DITRA-HEAT WiFi app uses.
+Control [Schluter DITRA-HEAT-E-WiFi](https://www.schluter.com) floor-heating
+thermostats from Control4. Sign in once with the Schluter DITRA-HEAT WiFi
+account, and the driver adds a Control4 thermostat for each one on it, with its
+floor temperature, setpoint, mode and weekly schedule.
 
 # <span style="color:#f78d1f">Index</span>
 
@@ -53,53 +48,36 @@ driver talks to the same REST API the Schluter DITRA-HEAT WiFi app uses.
 
 ## Schluter
 
-The account driver, and the driver to add first. Enter your Schluter DITRA-HEAT
-WiFi account email and password and it signs in to the cloud, discovers every
-thermostat on the account, and creates a connection for each one. The **Schluter
-Thermostat** drivers bind to those connections, so the account driver is the
-only place credentials are entered and the only cloud connection that is opened.
+The account driver, and the only one you add. It signs in to the Schluter
+account and adds a **Schluter Thermostat** driver for each thermostat on it.
 
 **Key features:**
 
-- Cloud sign-in with your Schluter DITRA-HEAT WiFi email and password
-- Automatic discovery of every thermostat on the account
-- One companion thermostat driver per thermostat, added, bound, and placed in
-  its room when the thermostat is first found
-- Real-time state updates via the cloud's push notifications (no polling delay)
+- One sign-in for every thermostat on the account
+- Finds the thermostats, then adds, connects and names a driver for each
+- Changes made at the thermostat or in the Schluter app show in Control4 as they
+  happen
 
 ## Schluter Thermostat
 
-The companion driver. The account driver adds and binds one per physical
-thermostat. Each one appears in Control4 as a native thermostat with setpoint,
-mode, and schedule control.
+A Control4 thermostat for one Schluter thermostat.
 
 **Key features:**
 
-- Setpoint, Heat/Off mode, and hold control
-- Full weekly schedule read and edit through the native Control4 thermostat
-  scheduling UI
-- Temperature values communicated in Celsius, with the Control4 proxy handling
-  display conversion to the project's configured scale
+- Floor temperature, heat setpoint, and Heat or Off mode
+- Until Next and Permanent holds
+- The weekly schedule, read and edited from the Control4 scheduling screen
+- Floor temperature as a connection for other drivers
 
 # <span style="color:#f78d1f">Compatibility</span>
 
-This driver works with Schluter DITRA-HEAT-E-WiFi thermostats managed through
-the Schluter DITRA-HEAT WiFi app. The DITRA-HEAT-E-RS1 isn't supported: it uses
-the Schluter Smart Thermostat app, which has a separate account that this driver
-can't sign in to.
-
-Because Schluter DITRA-HEAT-E-WiFi shares the OJ Electronics cloud platform with
-sibling brands, the underlying API is the same one used by those apps.
-
-If you have a model that works and is not listed, please
-[open an issue](https://github.com/finitelabs/control4-schluter/issues/new) so
-it can be added.
+This driver works with Schluter DITRA-HEAT-E-WiFi thermostats, which are set up
+in the Schluter DITRA-HEAT WiFi app. The DITRA-HEAT-E-RS1, which uses the
+Schluter Smart Thermostat app, isn't supported.
 
 # <span style="color:#f78d1f">Installer Setup</span>
 
-> ⚠️ Only a **_single_** Schluter account driver instance is required per
-> Schluter account. It adds a **Schluter Thermostat** driver per physical
-> thermostat.
+> ⚠️ Only a **_single_** Schluter driver is required per Schluter account.
 
 ## Driver Installation
 
@@ -117,20 +95,19 @@ it can be added.
    and password.
 
 1. After a few moments the [`Driver Status`](#driver-status-read-only) will
-   display `Connected` with the number of thermostats found. If it fails, set
-   the [`Log Mode`](#log-mode--off--print--log--print-and-log-) property to
-   `Print` and re-enter the credentials, then check the Lua output window for
-   details.
+   display `Connected` with the number of thermostats found. If it doesn't,
+   [`Login Status`](#login-status-read-only) shows why.
 
-1. The driver then adds a "Schluter Thermostat" driver for each thermostat on
-   the account, binds it, names it after the thermostat, and puts it in the room
-   its name names. Each one shows in every room's Navigators until you run its
-   **Show Only in This Room** action. [Add Thermostats](#add-thermostats) does
-   the same on demand.
+1. The driver adds a **Schluter Thermostat** driver for each thermostat,
+   connects it, and names it after the thermostat. Each goes in the room whose
+   name is in the thermostat's name, as "Master Bathroom" for "Master Bathroom
+   Floor", or in this driver's room when there is none.
 
-Each companion driver includes its own documentation accessible from within
-Composer Pro. Refer to the **Schluter Thermostat** driver documentation for its
-property, connection, and programming reference.
+1. Move any thermostat that is in the wrong room, then run each one's **Show
+   Only in This Room** action. Until you do, it shows in every room.
+
+The **Schluter Thermostat** driver has its own documentation, which you can open
+from Composer Pro.
 
 ## Driver Setup
 
@@ -159,14 +136,29 @@ The password for your Schluter DITRA-HEAT WiFi account.
 
 ##### Login Status (read-only)
 
-Displays the account sign-in state (e.g. `Logging in...`, `Logged In`, or an
-error message such as `Invalid username or password`).
+Displays whether the driver is signed in to the Schluter account. It reads
+`Logged In`, or says why it isn't, as `Invalid username or password`.
 
 #### Driver Settings
 
 ##### Driver Status (read-only)
 
-Displays the current status of the driver (e.g. `Connected (2 thermostats)`).
+Displays the current status of the driver.
+
+<div style="font-size: small">
+
+| Status                                                        | Meaning                                                                                                                                                               |
+| ------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Awaiting credentials`                                        | Enter the [`Email`](#email) and [`Password`](#password).                                                                                                              |
+| `Connected (2 thermostats)`                                   | Signed in, with the number of thermostats on the account.                                                                                                             |
+| `Not connected`                                               | Schluter refused the email or password. Correct them and the driver signs in again.                                                                                   |
+| `Not connected; retrying in 5s`                               | Schluter can't be reached or didn't accept the sign-in. The driver keeps trying. If it stays, check the controller's internet access and that the Schluter app works. |
+| `Error retrieving thermostats`                                | Signed in, but the thermostats couldn't be read. The driver tries again within five minutes, or run [Refresh Thermostats](#refresh-thermostats).                      |
+| `Adding thermostat 1 of 2...`                                 | The driver is adding the **Schluter Thermostat** drivers.                                                                                                             |
+| `Load the Schluter Thermostat driver on the controller first` | The controller couldn't add the driver. Install `schluter_thermostat.c4z` from the same download, then run [Add Thermostats](#add-thermostats).                       |
+| `1 thermostat(s) got no driver`                               | Run [Add Thermostats](#add-thermostats) again.                                                                                                                        |
+
+</div>
 
 ##### Driver Version (read-only)
 
@@ -178,7 +170,7 @@ Sets the logging level. Default is `3 - Info`.
 
 ##### Log Mode \[ **_Off_** | Print | Log | Print and Log \]
 
-Sets the logging mode. Default is `Off`.
+Sets the logging mode. Default is `Off`. It goes back to `Off` after 3 hours.
 
 ### Driver Actions
 
@@ -189,42 +181,35 @@ the current version.
 
 #### Refresh Thermostats
 
-Re-reads the account and refreshes the discovered thermostats and their
-connection bindings.
+Reads the account now, and adds a driver for any new thermostat on it.
 
 #### Add Thermostats
 
-Adds a **Schluter Thermostat** driver for every thermostat on the account that
-doesn't have one, and binds it. Any Schluter Thermostat drivers already in the
-project that aren't bound are used first, and renamed for the thermostat. A new
-driver goes in the room whose name is in the thermostat's name as whole words
-(e.g. `Master Bathroom` for `Master Bathroom Floor`), or this driver's room when
-none is. It shows in every room's Navigators until its **Show Only in This
-Room** action is run.
+Adds and connects a **Schluter Thermostat** driver for every thermostat that
+doesn't have one. It uses any unconnected Schluter Thermostat driver in the
+project first, and renames it for the thermostat.
 
-The driver does this by itself for a thermostat the first time it finds it on
-the account. A driver you delete is not added back unless you run Add
-Thermostats. A project set up before this version keeps the drivers it has, and
-gets none added by itself for thermostats it already had.
+Use it to bring back a driver you deleted. A new thermostat on the account gets
+its driver without it.
 
-A driver whose thermostat was removed from the account is renamed with
-` - REMOVED FROM SCHLUTER`; copy any programming from it and delete it. If the
-thermostat comes back, the next Add Thermostats restores the name.
+It also adds ` - REMOVED FROM SCHLUTER` to the name of a driver whose thermostat
+is no longer on the account. Copy any programming you need from it, then delete
+it. If the thermostat comes back, running this again restores the name.
 
 #### Reconnect
 
-Signs out and logs back in to the Schluter cloud without touching connection
-bindings or cached thermostats. Use this to recover from a stuck session without
-losing programming.
+Signs out of Schluter and back in. Your thermostats, connections and programming
+stay as they are.
 
 #### Reset Driver
 
 > ⚠️ This will reset all connection bindings and delete any programming
 > associated with them.
 
-Signs out, removes all dynamically created thermostat connections, and signs
-back in to rediscover from scratch. Useful if thermostats were added, removed,
-or renamed on the account.
+Disconnects every thermostat, signs in again, and sets them up from the start.
+It reuses the Schluter Thermostat drivers in the project, but one can end up on
+a different thermostat and take its name. Check each one's room and programming
+afterward.
 
 **Parameters:**
 
@@ -232,13 +217,9 @@ or renamed on the account.
 
 ## Programming Reference
 
-Once signed in, the driver creates one **provider** connection per thermostat on
-the account (binding class `SCHLUTER_THERMOSTAT`), named after the thermostat's
-room. The driver binds each to a **Schluter Thermostat** companion driver; that
-companion exposes the standard Control4 thermostat proxy for programming
-(setpoint, mode, schedule, temperature). This account driver has no directly
-programmable variables of its own. All thermostat control and feedback is on the
-companion.
+Program each thermostat from its **Schluter Thermostat** driver, as you would
+any Control4 thermostat. The Schluter driver has no events, commands or
+variables of its own.
 
 # <span style="color:#f78d1f">Support</span>
 
