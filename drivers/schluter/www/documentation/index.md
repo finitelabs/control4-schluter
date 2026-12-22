@@ -106,10 +106,13 @@ mode, and schedule control.
 
 # <span style="color:#f78d1f">Compatibility</span>
 
-This driver works with Schluter DITRA-HEAT-E-WiFi thermostats (DITRA-HEAT-E-RS1
-/ DITRA-HEAT-E-RT1) managed through the Schluter DITRA-HEAT WiFi app. Because
-Schluter DITRA-HEAT shares the OJ Electronics cloud platform with sibling
-brands, the underlying API is the same one used by those apps.
+This driver works with Schluter DITRA-HEAT-E-WiFi thermostats managed through
+the Schluter DITRA-HEAT WiFi app. The DITRA-HEAT-E-RS1 isn't supported: it uses
+the Schluter Smart Thermostat app, which has a separate account that this driver
+can't sign in to.
+
+Because Schluter DITRA-HEAT-E-WiFi shares the OJ Electronics cloud platform with
+sibling brands, the underlying API is the same one used by those apps.
 
 If you have a model that works and is not listed, please
 [open an issue](https://github.com/finitelabs/control4-schluter/issues/new) so

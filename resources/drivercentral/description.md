@@ -47,4 +47,5 @@ thermostat and bind it to the account driver.
 
 ## Compatibility
 
-Works with the Schluter DITRA-HEAT-E-RS1 and DITRA-HEAT-E-RT1 thermostats.
+Works with Schluter DITRA-HEAT-E-WiFi thermostats. The DITRA-HEAT-E-RS1, which
+uses the Schluter Smart Thermostat app, isn't supported.
