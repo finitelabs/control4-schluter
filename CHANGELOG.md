@@ -32,6 +32,9 @@ Template for a new release entry (copy below the heading, fill in, uncomment):
   the account.
 - Added a Show Only in This Room action to the Schluter Thermostat, which keeps
   it to the room it is in.
+- Added support for the DITRA-HEAT-E-RS1 Smart Thermostat. Set the new Schluter
+  App property to Schluter Smart Thermostat. Earlier versions listed the RS1 as
+  supported but could not sign in to its account.
 
 ### Fixed
 

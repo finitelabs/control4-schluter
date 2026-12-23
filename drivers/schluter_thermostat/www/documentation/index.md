@@ -78,9 +78,16 @@ given.
 
 # <span style="color:#f78d1f">Compatibility</span>
 
-Works with any Schluter DITRA-HEAT-E-WiFi thermostat discovered by the
-**Schluter** account driver. Schluter DITRA-HEAT is heat-only, so cooling and
-dual-setpoint capabilities are not advertised.
+Works with any Schluter DITRA-HEAT-E-WiFi or DITRA-HEAT-E-RS1 thermostat
+discovered by the **Schluter** account driver. Schluter DITRA-HEAT is heat-only,
+so cooling and dual-setpoint capabilities are not advertised.
+
+On a DITRA-HEAT-E-RS1:
+
+- A change made at the thermostat or in the Schluter app shows in Control4
+  within five minutes. A schedule change made there shows within an hour, or at
+  once with the **Schluter** driver's **Refresh Thermostats** action.
+- Frost Safe mode shows as Off.
 
 # <span style="color:#f78d1f">Installer Setup</span>
 
@@ -214,10 +221,14 @@ weekend programs come straight from the device, so each day reflects what the
 thermostat is actually running. Editing an event in Control4 writes it back to
 the thermostat.
 
-Schluter groups days that share the same program (for example all weekdays):
-editing any day in a group updates the whole group, matching the thermostat's
-own behavior. To control a day independently, separate it from its group in the
-Schluter DITRA-HEAT WiFi app first.
+On a DITRA-HEAT-E-WiFi, Schluter groups days that share the same program (for
+example all weekdays): editing any day in a group updates the whole group,
+matching the thermostat's own behavior. To control a day independently, separate
+it from its group in the Schluter DITRA-HEAT-E-WiFi app first.
+
+On a DITRA-HEAT-E-RS1, each day is edited on its own. The thermostat has eight
+periods a day and Control4 shows the first six; edit the last two in the
+Schluter app.
 
 Setting a temperature outside the schedule puts the thermostat into a hold at
 that setpoint. Set the hold to Off to resume the schedule. Turning the

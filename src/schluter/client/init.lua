@@ -1,8 +1,8 @@
 --- Schluter client factory + backend contract.
 ---
 --- The account/companion drivers talk to Schluter only through a `SchluterClient`,
---- never to a concrete backend. Two interchangeable backends implement the same
---- contract so either can be dropped in:
+--- never to a concrete backend. Interchangeable backends implement the same
+--- contract so any can be dropped in:
 ---
 ---   * `schluter.client.legacy` — the undocumented myschluter.com app API
 ---     (email/password session, thermostat + schedule ride in one object).
@@ -10,8 +10,11 @@
 ---   * `schluter.client.oauth`  — the documented OpenAPI at api.myschluter.com
 ---     (OAuth2/OpenID, dedicated Thermostat/Schedule endpoints). Drop-in
 ---     replacement, enabled once a ClientID is issued by Schluter.
+---   * `schluter.client.smart`  - the Smart Thermostat app's API at
+---     schluterditraheat.com (email/password session), which the
+---     DITRA-HEAT-E-RS1 uses. Its accounts are separate from the others'.
 ---
---- Both backends own their own auth/session state and speak the same canonical
+--- Every backend owns its own auth/session state and speaks the same canonical
 --- thermostat object shape (the legacy myschluter.com shape — see
 --- docs/schluter-api-reference.md and schluter.thermostat), so the drivers are
 --- backend-agnostic. The oauth backend translates the OpenAPI models to/from
@@ -29,16 +32,19 @@
 ---   getSchedule(serial)           -> canonical Schedules[] array
 ---   setSchedule(serial, schedules) -> writes Schedules[]; resolves updated object
 ---   getNotification(sequenceNr)   -> resolves { SequenceNr = n } when a change is
----                                     seen (legacy long-poll; oauth polls)
+---                                     seen (legacy long-poll; oauth polls), or
+---                                     { Thermostats = {...} } with every thermostat
+---                                     (smart, which sets `polls`)
 
 local M = {}
 
 --- Backend identifiers.
 M.LEGACY = "legacy"
 M.OAUTH = "oauth"
+M.SMART = "smart"
 
 --- Construct a client backend.
---- @param kind string|nil One of M.LEGACY (default) or M.OAUTH.
+--- @param kind string|nil One of M.LEGACY (default), M.OAUTH or M.SMART.
 --- @param config table|nil Backend config (oauth: clientId/clientSecret/scopes).
 --- @return table client A SchluterClient implementing the contract above.
 function M.create(kind, config)
@@ -47,6 +53,9 @@ function M.create(kind, config)
   -- squishy generator discovers modules via the require graph).
   if kind == M.OAUTH then
     return require("schluter.client.oauth"):new(config)
+  end
+  if kind == M.SMART then
+    return require("schluter.client.smart"):new(config)
   end
   return require("schluter.client.legacy"):new(config)
 end

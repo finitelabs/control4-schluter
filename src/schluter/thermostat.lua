@@ -342,11 +342,11 @@ end
 --- ScheduleType to its new position (0-based). The device stores the six daily
 --- events in time order with ScheduleType == index, and an edit that moves an
 --- event past a neighbor needs this to keep that order. Mutates `device.Schedules`
---- in place.
+--- in place. A device with FixedPeriods keeps each event where it is.
 --- @param device table
 function M.normalizeSchedule(device)
   local schedules = (device or {}).Schedules
-  if type(schedules) ~= "table" then
+  if type(schedules) ~= "table" or device.FixedPeriods then
     return
   end
   for _, schedule in ipairs(schedules) do
