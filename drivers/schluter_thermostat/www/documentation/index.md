@@ -57,7 +57,7 @@ thermostat, used with the **Schluter** driver.
 
 # <span style="color:#f78d1f">System Requirements</span>
 
-- Control4 OS 3.3.0 or later
+- Control4 OS 3.3+
 - The **Schluter** driver, signed in to the account the thermostat is on
 
 # <span style="color:#f78d1f">Features</span>
