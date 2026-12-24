@@ -22,12 +22,8 @@ ______________________________________________________________________
 > DISCLAIMER: This software is neither affiliated with nor endorsed by either
 > Control4 or Schluter-Systems.
 
-This driver represents a single Schluter DITRA-HEAT floor-heating thermostat as
-a native Control4 thermostat, through the Control4 ThermostatV2 proxy. It does
-not talk to the cloud itself. It binds to the **Schluter** account driver, which
-hands it the device and its live state. The driver adapts its capabilities
-(heat-only, heat setpoint, temperature range, schedule) to the device it is
-given.
+A Control4 thermostat for one Schluter DITRA-HEAT-E-WiFi floor-heating
+thermostat, used with the **Schluter** driver.
 
 # <span style="color:#f78d1f">Index</span>
 
@@ -46,6 +42,7 @@ given.
   - [Driver Actions](#driver-actions)
   - [Connections](#connections)
 - [Scheduling](#scheduling)
+- [Holds](#holds)
 
 <!-- #ifdef DRIVERCENTRAL -->
 
@@ -61,46 +58,36 @@ given.
 # <span style="color:#f78d1f">System Requirements</span>
 
 - Control4 OS 3.3.0 or later
-- A configured **Schluter** account driver in the same project, signed in and
-  reporting at least one thermostat
+- The **Schluter** driver, signed in to the account the thermostat is on
 
 # <span style="color:#f78d1f">Features</span>
 
-- Native Control4 ThermostatV2 proxy integration
-- Current floor temperature, heat setpoint, and Heat/Off mode
-- Hold options (Until Next, Permanent)
-- Full weekly schedule read and edit via the native Control4 scheduling UI
-- Capabilities (setpoint range, schedule) adapt automatically to the bound
-  device
-- Floor temperature exposed as a temperature-value connection for other drivers
-- Temperature values communicated in Celsius, with the Control4 proxy handling
-  display conversion to the project's configured scale
+- Floor temperature, heat setpoint, and Heat or Off mode
+- Until Next and Permanent holds
+- The weekly schedule, read and edited from the Control4 scheduling screen
+- Fahrenheit or Celsius, chosen in Navigator
+- Floor temperature as a connection for other drivers
 
 # <span style="color:#f78d1f">Compatibility</span>
 
-Works with any Schluter DITRA-HEAT-E-WiFi thermostat discovered by the
-**Schluter** account driver. Schluter DITRA-HEAT is heat-only, so cooling and
-dual-setpoint capabilities are not advertised.
+Works with the Schluter DITRA-HEAT-E-WiFi thermostats on the **Schluter**
+driver's account. They only heat, so there is no Cool or Auto mode.
 
 # <span style="color:#f78d1f">Installer Setup</span>
 
-Refer to the main **Schluter** account driver documentation for account sign-in.
-Once the account driver is signed in, it adds and binds one of these drivers per
-thermostat, in the room the thermostat's name names, so you usually don't add
-this driver yourself. Each one shows in every room's Navigators until you run
-its [Show Only in This Room](#show-only-in-this-room) action.
-
 ## Adding the Driver
 
-To add one by hand instead:
-
-1. Install `schluter_thermostat.c4z` from the same download as the **Schluter**
-   driver.
-1. In Composer Pro, add the **Schluter Thermostat** driver to your project.
-1. In the "Connections" tab, bind this driver's **Schluter Thermostat**
-   connection to the thermostat exposed by the **Schluter** account driver.
-1. The driver automatically synchronizes its state, capabilities, and schedule
-   once bound. The **Serial ID** property shows which thermostat it is bound to.
+1. Add the **Schluter** driver and sign in to the account (see that driver's
+   documentation).
+1. The Schluter driver adds a **Schluter Thermostat** for each thermostat on the
+   account and connects it. If one is missing, run the Schluter driver's **Add
+   Thermostats** action.
+1. Check that it is in the right room, then run
+   [Show Only in This Room](#show-only-in-this-room).
+1. To add one by hand, add a **Schluter Thermostat** and bind its
+   [Schluter Thermostat](#schluter-thermostat-consumer) connection. If
+   Composer's Search tab doesn't list it, install `schluter_thermostat.c4z` from
+   the same download as the Schluter driver first.
 
 ## Driver Properties
 
@@ -123,8 +110,17 @@ the Schluter driver or any Schluter Thermostat driver changes it on all of them.
 
 #### Driver Status (read-only)
 
-Displays the current status (e.g. `Online`, `Offline`, or
-`Waiting for thermostat`).
+Displays the current status of the driver.
+
+<div style="font-size: small">
+
+| Status                   | Meaning                                                                                                                                                                    |
+| ------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Online`                 | The thermostat is connected.                                                                                                                                               |
+| `Offline`                | Schluter reports the thermostat offline, or it was removed from the account. Check the thermostat's Wi-Fi and that it still shows in the Schluter app.                     |
+| `Waiting for thermostat` | Nothing has come from the **Schluter** driver yet. Check that the [Schluter Thermostat](#schluter-thermostat-consumer) connection is bound and that driver is `Connected`. |
+
+</div>
 
 #### Driver Version (read-only)
 
@@ -132,7 +128,7 @@ Displays the current version of the driver.
 
 #### Serial ID (read-only)
 
-The serial number of the Schluter thermostat this driver is bound to.
+Displays the serial number of the thermostat this driver is connected to.
 
 <!-- #ifdef DRIVERCENTRAL -->
 
@@ -151,7 +147,7 @@ Sets the logging level. Default is `3 - Info`.
 
 #### Log Mode \[ **_Off_** | Print | Log | Print and Log \]
 
-Sets the logging mode. Default is `Off`.
+Sets the logging mode. Default is `Off`. It goes back to `Off` after 3 hours.
 
 <!-- #ifdef DRIVERCENTRAL -->
 
@@ -183,45 +179,39 @@ only while Cloud Monitoring is Enabled.
 
 ### Show Only in This Room
 
-Shows this thermostat in the Navigators of the room it is in, and hides it in
-every other room. Run it once the account driver has added it, and again after
-moving it to another room. The Lua output says what it did. A room doesn't use
-this thermostat as its own temperature control, as it reads the floor, and the
-action doesn't connect it as one.
+Shows this thermostat in the room it is in, and hides it in every other room.
+Run it again after moving the thermostat to another room. The room doesn't use
+it as the room's own thermostat, because it reads the floor.
 
 ## Connections
 
-### Thermostat (provider)
-
-The Control4 ThermostatV2 proxy connection, automatically managed by the driver.
-Program against this like any Control4 thermostat.
-
 ### Schluter Thermostat (consumer)
 
-Bind this to a thermostat exposed by the **Schluter** account driver. This is
-how the driver receives its device and live state.
+Connects this driver to its thermostat on the **Schluter** driver. It is
+normally bound for you.
 
 ### Temperature (provider)
 
-Outputs the thermostat's current floor temperature to other Control4 drivers via
-a `TEMPERATURE_VALUE` connection (both Celsius and Fahrenheit).
+Gives the floor temperature to another driver that takes a temperature
+connection.
 
 # <span style="color:#f78d1f">Scheduling</span>
 
-The thermostat's weekly schedule is read from Schluter and shown in the native
-Control4 thermostat scheduling UI, with six events per day. The weekday and
-weekend programs come straight from the device, so each day reflects what the
-thermostat is actually running. Editing an event in Control4 writes it back to
-the thermostat.
+The thermostat's weekly schedule shows on the Control4 scheduling screen, with
+six events a day. A change made there is saved to the thermostat.
 
-Schluter groups days that share the same program (for example all weekdays):
-editing any day in a group updates the whole group, matching the thermostat's
-own behavior. To control a day independently, separate it from its group in the
-Schluter DITRA-HEAT WiFi app first.
+Days that share a program in Schluter change together, so editing Monday can
+change every weekday. To give a day its own times, separate it from its group in
+the Schluter DITRA-HEAT WiFi app first.
 
-Setting a temperature outside the schedule puts the thermostat into a hold at
-that setpoint. Set the hold to Off to resume the schedule. Turning the
-thermostat from Off back to Heat also resumes it.
+# <span style="color:#f78d1f">Holds</span>
+
+Changing the temperature holds it until the next scheduled event. If a Permanent
+hold is on, it stays on at the new temperature. Set the hold to Off to go back
+to the schedule.
+
+Off mode is a permanent hold at the thermostat's lowest temperature. Turning it
+back to Heat resumes the schedule.
 
 <!-- #ifdef DRIVERCENTRAL -->
 

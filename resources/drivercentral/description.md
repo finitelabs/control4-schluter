@@ -14,29 +14,27 @@ app show in Control4 as they happen.
 ## Features
 
 - A native Control4 thermostat for each Schluter thermostat
-- Floor temperature, heat setpoint and Heat or Off mode, in the project's
-  temperature scale
+- Floor temperature, heat setpoint and Heat or Off mode, in Fahrenheit or
+  Celsius
 - The weekly heating schedule, read and edited from the standard Control4
   scheduling screen
 - Until Next and Permanent hold
 - Live updates when the thermostat or the Schluter app makes a change
-- Every thermostat on the account found, ready to bind to a Schluter Thermostat
-  driver
+- A driver added, connected and named for each thermostat on the account
 - Floor temperature as a connection for other drivers
 
 ## Included drivers
 
 ### Schluter
 
-The account driver. Sign in once with the Schluter DITRA-HEAT WiFi account, and
-it finds every thermostat on the account and holds one connection for all of
-them.
+The account driver, and the only one you add. Sign in once with the Schluter
+DITRA-HEAT WiFi account, and it adds a Schluter Thermostat driver for each
+thermostat on it.
 
 ### Schluter Thermostat
 
-A native Control4 thermostat for one Schluter thermostat, with floor
-temperature, setpoint, mode, hold and the weekly schedule. Add one for each
-thermostat and bind it to the account driver.
+A Control4 thermostat for one Schluter thermostat. The Schluter driver adds and
+connects it for you.
 
 ## System requirements
 
@@ -47,4 +45,5 @@ thermostat and bind it to the account driver.
 
 ## Compatibility
 
-Works with the Schluter DITRA-HEAT-E-RS1 and DITRA-HEAT-E-RT1 thermostats.
+Works with Schluter DITRA-HEAT-E-WiFi thermostats. The DITRA-HEAT-E-RS1, which
+uses the Schluter Smart Thermostat app, isn't supported.
