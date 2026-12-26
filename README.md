@@ -39,7 +39,7 @@ floor temperature, setpoint, mode and weekly schedule.
 
 # <span style="color:#f78d1f">System Requirements</span>
 
-- Control4 OS 3.3.0 or later
+- Control4 OS 3.3+
 - A Schluter DITRA-HEAT-E-WiFi account with at least one thermostat set up in
   the [Schluter DITRA-HEAT WiFi app](https://ditra-heat-e-wifi.schluter.com)
 - Internet access from the Control4 controller
@@ -121,8 +121,8 @@ Enables or disables automatic driver updates from GitHub releases.
 
 ##### Update Channel \[ **_Production_** | Prerelease \]
 
-Sets the update channel considered during automatic updates from GitHub
-releases.
+Sets the update channel for which releases are considered during automatic
+updates from GitHub releases.
 
 #### Account Settings
 

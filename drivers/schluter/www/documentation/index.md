@@ -62,7 +62,7 @@ floor temperature, setpoint, mode and weekly schedule.
 
 # <span style="color:#f78d1f">System Requirements</span>
 
-- Control4 OS 3.3.0 or later
+- Control4 OS 3.3+
 - A Schluter DITRA-HEAT-E-WiFi account with at least one thermostat set up in
   the [Schluter DITRA-HEAT WiFi app](https://ditra-heat-e-wifi.schluter.com)
 - Internet access from the Control4 controller
@@ -198,9 +198,11 @@ from Composer Pro.
 
 ##### Cloud Status (read-only)
 
-Displays the DriverCentral cloud license status. Without an active license, the
-driver signs out of Schluter and its thermostats show offline. It signs in again
-as soon as a license is active.
+Displays the DriverCentral cloud license status. Without an active license,
+[Driver Status](#driver-status-read-only) reads `No active license` and the
+thermostats show offline until a license is active again. The driver stops once
+five minutes pass without a license, and connects again as soon as one is
+active.
 
 ##### Automatic Updates \[ Off | **_On_** \]
 
@@ -215,8 +217,8 @@ Enables or disables automatic driver updates from GitHub releases.
 
 ##### Update Channel \[ **_Production_** | Prerelease \]
 
-Sets the update channel considered during automatic updates from GitHub
-releases.
+Sets the update channel for which releases are considered during automatic
+updates from GitHub releases.
 
 <!-- #endif -->
 
