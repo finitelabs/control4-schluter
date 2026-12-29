@@ -72,6 +72,8 @@ then pull the change in with `copier update`.
 - `utils.lua`: general utilities (XML, device queries, table helpers, type
   coercion)
 - `values.lua`: value parsing, coercion, and formatting
+- `variable-listeners.lua`: listens to other devices' variables, and listens
+  again when their driver updates
 - `thermostat.lua` and `thermostat/`: the thermostatV2 library, which a
   thermostat driver is an adapter over (see
   [Writing a Thermostat Driver](#writing-a-thermostat-driver))
@@ -117,8 +119,8 @@ then pull the change in with `copier update`.
 - `requirements.txt`, the build-time Python dependency list
 - `test/testlib.lua`, `test/c4_fixtures.lua`, `test/c4_shim.lua`,
   `test/run_test.sh`, `test/driver_restores_probe.lua`,
-  `test/values_harness.lua`, and the `test/test_*.lua` suites covering shared
-  code
+  `test/values_harness.lua`, `test/variable_fake.lua`, and the `test/test_*.lua`
+  suites covering shared code
 - `test/dc_cloud.lua`, a fake DriverCentral Cloud driver
 - `test/thermostat_proxy_fake.lua`, `test/thermostat_rig.lua`,
   `test/thermostat_drivers.lua`, `test/thermostat_conformance.lua` and
