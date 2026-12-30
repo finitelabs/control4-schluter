@@ -22,10 +22,11 @@ ______________________________________________________________________
 > DISCLAIMER: This software is neither affiliated with nor endorsed by either
 > Control4 or Schluter-Systems.
 
-Control [Schluter DITRA-HEAT-E-WiFi](https://www.schluter.com) floor-heating
-thermostats from Control4. Sign in once with the Schluter DITRA-HEAT WiFi
-account, and the driver adds a Control4 thermostat for each one on it, with its
-floor temperature, setpoint, mode and weekly schedule.
+Control
+[Schluter DITRA-HEAT-E-WiFi and DITRA-HEAT-E-RS1](https://www.schluter.com)
+floor-heating thermostats from Control4. Sign in once with the Schluter account,
+and the driver adds a Control4 thermostat for each one on it, with its floor
+temperature, setpoint, mode and weekly schedule.
 
 # <span style="color:#f78d1f">Index</span>
 
@@ -63,8 +64,9 @@ floor temperature, setpoint, mode and weekly schedule.
 # <span style="color:#f78d1f">System Requirements</span>
 
 - Control4 OS 3.3+
-- A Schluter DITRA-HEAT-E-WiFi account with at least one thermostat set up in
-  the [Schluter DITRA-HEAT WiFi app](https://ditra-heat-e-wifi.schluter.com)
+- A Schluter account with at least one thermostat set up in its app: the
+  [Schluter DITRA-HEAT-E-WiFi app](https://ditra-heat-e-wifi.schluter.com) or
+  the [Schluter Smart Thermostat app](https://schluterditraheat.com)
 - Internet access from the Control4 controller
 
 # <span style="color:#f78d1f">Included Drivers</span>
@@ -78,8 +80,8 @@ account and adds a **Schluter Thermostat** driver for each thermostat on it.
 
 - One sign-in for every thermostat on the account
 - Finds the thermostats, then adds, connects and names a driver for each
-- Changes made at the thermostat or in the Schluter app show in Control4 as they
-  happen
+- Changes made at a DITRA-HEAT-E-WiFi or in its app show as they happen; those
+  on a DITRA-HEAT-E-RS1 show within five minutes
 
 ## Schluter Thermostat
 
@@ -94,9 +96,13 @@ A Control4 thermostat for one Schluter thermostat.
 
 # <span style="color:#f78d1f">Compatibility</span>
 
-This driver works with Schluter DITRA-HEAT-E-WiFi thermostats, which are set up
-in the Schluter DITRA-HEAT WiFi app. The DITRA-HEAT-E-RS1, which uses the
-Schluter Smart Thermostat app, isn't supported.
+| Thermostat        | App                        |
+| ----------------- | -------------------------- |
+| DITRA-HEAT-E-WiFi | Schluter DITRA-HEAT-E-WiFi |
+| DITRA-HEAT-E-RS1  | Schluter Smart Thermostat  |
+
+The two apps have separate accounts. For a home with both thermostats, add one
+**Schluter** driver for each account.
 
 # <span style="color:#f78d1f">Installer Setup</span>
 
@@ -141,8 +147,9 @@ for setting it up.
    in the "System Design" tab and perform the "Check Drivers" action.
    <br><img alt="Check Drivers" src="./images/check-drivers.png" width="300"/>
 
-1. Configure the [Account Settings](#account-settings) with your Schluter email
-   and password.
+1. In the [Account Settings](#account-settings), choose the
+   [`Schluter App`](#schluter-app--schluter-ditra-heat-e-wifi--schluter-smart-thermostat-)
+   your thermostats are set up in, then enter your Schluter email and password.
 
 1. After a few moments the [`Driver Status`](#driver-status-read-only) will
    display `Connected` with the number of thermostats found. If it doesn't,
@@ -168,8 +175,9 @@ for setting it up.
 1. Use the "Search" tab to find the "Schluter" driver and add it to your
    project.
 
-1. Configure the [Account Settings](#account-settings) with your Schluter email
-   and password.
+1. In the [Account Settings](#account-settings), choose the
+   [`Schluter App`](#schluter-app--schluter-ditra-heat-e-wifi--schluter-smart-thermostat-)
+   your thermostats are set up in, then enter your Schluter email and password.
 
 1. After a few moments the [`Driver Status`](#driver-status-read-only) will
    display `Connected` with the number of thermostats found. If it doesn't,
@@ -224,13 +232,23 @@ updates from GitHub releases.
 
 #### Account Settings
 
+##### Schluter App \[ **_Schluter DITRA-HEAT-E-WiFi_** | Schluter Smart Thermostat \]
+
+The phone app your thermostats are set up in. Choose `Schluter Smart Thermostat`
+for the DITRA-HEAT-E-RS1. The account in `Email` and `Password` must be one from
+that app.
+
 ##### Email
 
-The email address for your Schluter DITRA-HEAT WiFi account.
+The email address for your Schluter account.
 
 ##### Password
 
-The password for your Schluter DITRA-HEAT WiFi account.
+The password for your Schluter account.
+
+> The Schluter Smart Thermostat service allows only a few sign-ins to an account
+> at once. If `Login Status` shows `Too many Schluter sessions`, sign out of the
+> app or website on devices you no longer use. The driver tries again by itself.
 
 ##### Login Status (read-only)
 

@@ -18,6 +18,13 @@ Template for a new release entry (copy below the heading, fill in, uncomment):
 - Removed
 -->
 
+## Unreleased
+
+### Added
+
+- Added support for the DITRA-HEAT-E-RS1 Smart Thermostat. Set the new Schluter
+  App property to Schluter Smart Thermostat.
+
 ## v20261229 - 2026-12-29
 
 ### Added

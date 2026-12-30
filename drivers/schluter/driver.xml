@@ -60,6 +60,16 @@
         <default>Account Settings</default>
       </property>
       <property>
+        <name>Schluter App</name>
+        <type>LIST</type>
+        <default>Schluter DITRA-HEAT-E-WiFi</default>
+        <items>
+          <item>Schluter DITRA-HEAT-E-WiFi</item>
+          <item>Schluter Smart Thermostat</item>
+        </items>
+        <description>The phone app the thermostats are set up in. Choose Schluter Smart Thermostat for the DITRA-HEAT-E-RS1.</description>
+      </property>
+      <property>
         <name>Email</name>
         <type>STRING</type>
         <default/>

@@ -52,12 +52,31 @@ local NS = constants.BINDING_NAMESPACE
 local CMD = constants.CMD
 local ACTION = constants.NOTIFY_ACTION
 
--- The backend (legacy Schluter app API or official OAuth) owns its own session;
--- the driver is backend-agnostic and only speaks the client contract.
-local client = clientFactory.create(constants.API_MODE, {
-  host = constants.LEGACY_HOST,
-  applicationId = constants.LEGACY_APPLICATION,
-})
+--- The backend the Schluter App property names.
+--- @return string kind
+local function clientKind()
+  if Properties["Schluter App"] == constants.SMART_APP then
+    return "smart"
+  end
+  return constants.API_MODE
+end
+
+--- @param kind string
+--- @return table client
+local function createClient(kind)
+  if kind == "smart" then
+    return clientFactory.create(kind)
+  end
+  return clientFactory.create(kind, {
+    host = constants.LEGACY_HOST,
+    applicationId = constants.LEGACY_APPLICATION,
+  })
+end
+
+-- The backend owns its own session; the driver is backend-agnostic and only
+-- speaks the client contract.
+local gClientKind = constants.API_MODE
+local client = createClient(gClientKind)
 
 --- Runtime state (not persisted; rebuilt on login).
 local gState = {
@@ -258,6 +277,39 @@ local function addThermostats(auto)
   return true
 end
 
+--- Take a read of the account's thermostats, and give any new one a companion driver.
+--- @param list table[]
+--- @param whole boolean The read is the whole account, so a thermostat it doesn't list goes offline.
+local function takeList(list, whole)
+  gSessionWorked, gRefusedBackoffS = true, nil
+  gListed = true
+  local listed, fresh = {}, false
+  for _, device in ipairs(list) do
+    local serial = tostring(device.SerialNumber)
+    listed[serial] = true
+    fresh = fresh or not gOffered[serial]
+    ingestThermostat(device)
+  end
+  if whole then
+    for serial in pairs(gState.devices) do
+      if not listed[serial] then
+        gState.devices[serial] = nil
+        local binding = bindings:getDynamicBinding(NS, serial)
+        if binding then
+          SendToProxy(binding.bindingId, CMD.GO_OFFLINE, {})
+        end
+      end
+    end
+  end
+  C4:UpdateProperty("Driver Status", connectedStatus(#list))
+  -- A thermostat counts as offered only once a setup started with it, not while another ran.
+  if fresh and addThermostats(true) then
+    for serial in pairs(listed) do
+      gOffered[serial] = true
+    end
+  end
+end
+
 --- How many thermostats we currently hold.
 local function thermostatCount()
   local count = 0
@@ -271,13 +323,14 @@ end
 --- accepted in issue order only: with several refreshes in flight (a notification
 --- and the safety-net poll can overlap) a slow earlier response would otherwise
 --- land last and hand a stale device to the companion.
-local function refreshThermostats()
+--- @param full boolean|nil Read what the client keeps between reads again too.
+local function refreshThermostats(full)
   if not client:isAuthenticated() or not licensed() then
     return
   end
   gRefreshIssued = gRefreshIssued + 1
   local refreshId = gRefreshIssued
-  client:getThermostats():next(function(list)
+  client:getThermostats(full == true):next(function(list)
     if type(list) ~= "table" then
       return
     end
@@ -286,22 +339,7 @@ local function refreshThermostats()
       return
     end
     gRefreshAccepted = refreshId
-    gSessionWorked, gRefusedBackoffS = true, nil
-    gListed = true
-    local listed, fresh = {}, false
-    for _, device in ipairs(list) do
-      local serial = tostring(device.SerialNumber)
-      listed[serial] = true
-      fresh = fresh or not gOffered[serial]
-      ingestThermostat(device)
-    end
-    C4:UpdateProperty("Driver Status", connectedStatus(#list))
-    -- A thermostat counts as offered only once a setup started with it, not while another ran.
-    if fresh and addThermostats(true) then
-      for serial in pairs(listed) do
-        gOffered[serial] = true
-      end
-    end
+    takeList(list, false)
   end, function(err)
     log:warn("refreshThermostats failed: %s", err)
     -- The notification long-poll keeps known thermostats current and drives this
@@ -315,6 +353,14 @@ local function refreshThermostats()
       C4:UpdateProperty("Driver Status", connectedStatus(count))
     end
   end)
+end
+
+--- Take a whole reading of the account: a thermostat it no longer lists goes offline.
+--- @param list table[]
+local function ingestAccount(list)
+  gRefreshIssued = gRefreshIssued + 1
+  gRefreshAccepted = gRefreshIssued
+  takeList(list, true)
 end
 
 -- ─── Real-time notification long-poll ──────────────────────────────────────
@@ -378,6 +424,11 @@ armNotifications = function(generation, backoffS)
     gSessionWorked, gRefusedBackoffS = true, nil
     if obj and obj.SequenceNr then
       gState.sequenceNr = tonumber(obj.SequenceNr) + 1
+    end
+    if obj and type(obj.Thermostats) == "table" then
+      ingestAccount(obj.Thermostats)
+      armNotifications(generation, NOTIFY_RETRY_S)
+      return
     end
     -- The notification body embeds the changed thermostat in full (same 34-field
     -- object /api/thermostats returns, Schedules included), so consume it
@@ -502,7 +553,12 @@ login = function(retryBackoffS)
   -- the UI does not wait on this.
   gLoginPending = true
   SetTimer("SchluterLogin", WRITE_DELAY_MS, function()
+    local signingIn = client
     client:authenticate(email, password):next(function()
+      if signingIn ~= client then
+        signingIn:logout()
+        return
+      end
       gLoginPending = false
       -- A login sent before the gate stopped the account answers into a stopped account.
       if not licensed() then
@@ -515,8 +571,13 @@ login = function(retryBackoffS)
       refreshThermostats()
       restartNotifications()
       -- Reconcile regardless of the notification stream (see RECONCILE_INTERVAL_S).
-      SetTimer("SchluterReconcile", RECONCILE_INTERVAL_S * ONE_SECOND, refreshThermostats, true)
+      if not client.polls then
+        SetTimer("SchluterReconcile", RECONCILE_INTERVAL_S * ONE_SECOND, refreshThermostats, true)
+      end
     end, function(err)
+      if signingIn ~= client then
+        return
+      end
       gLoginPending = false
       client:logout()
       if not licensed() then
@@ -536,7 +597,7 @@ login = function(retryBackoffS)
         C4:UpdateProperty("Driver Status", "Not connected")
         return
       end
-      local delay = retryBackoffS or LOGIN_RETRY_S
+      local delay = math.max(retryBackoffS or LOGIN_RETRY_S, err.retryAfterS or 0)
       C4:UpdateProperty("Driver Status", string.format("Not connected; retrying in %ds", delay))
       SetTimer("SchluterLoginRetry", delay * ONE_SECOND, function()
         login(math.min(delay * 2, LOGIN_RETRY_MAX_S))
@@ -619,11 +680,8 @@ local function writeThermostat(serial, settings)
   end)
 end
 
---#ifdef DRIVERCENTRAL
---- The license gate stopped the account: nothing reaches Schluter and the thermostats go offline until a license is back.
-local function stopAccount()
-  -- While unlicensed, login() only stops: the long-poll, every timer and the session, and says why.
-  login()
+--- Drop what is held of the account: reads and writes on their way, and the thermostats, which go offline.
+local function dropAccount()
   -- A read already sent is stale once it answers, so it brings no thermostat back online.
   gRefreshIssued = gRefreshIssued + 1
   gRefreshAccepted = gRefreshIssued
@@ -637,6 +695,14 @@ local function stopAccount()
   for _, binding in pairs(bindings:getDynamicBindings(NS)) do
     SendToProxy(binding.bindingId, CMD.GO_OFFLINE, {})
   end
+end
+
+--#ifdef DRIVERCENTRAL
+--- The license gate stopped the account: nothing reaches Schluter and the thermostats go offline until a license is back.
+local function stopAccount()
+  -- While unlicensed, login() only stops: the long-poll, every timer and the session, and says why.
+  login()
+  dropAccount()
 end
 --#endif
 
@@ -672,7 +738,7 @@ function EC.Refresh_Thermostats()
     log:print("No active license: the Schluter account stays stopped")
     return
   end
-  refreshThermostats()
+  refreshThermostats(true)
 end
 
 function EC.Add_Thermostats()
@@ -839,6 +905,7 @@ function OnDriverDestroyed()
   if type(client.cancelNotification) == "function" then
     client:cancelNotification()
   end
+  client:logout()
 end
 
 -- ─── Property handlers (OPC dispatch) ──────────────────────────────────────
@@ -866,6 +933,24 @@ function OPC.Log_Mode(propertyValue)
   SetTimer("LogMode", 3 * ONE_HOUR, function()
     UpdateProperty("Log Mode", "Off", true)
   end)
+end
+
+--- The two apps' accounts are separate, so the other one's thermostats go offline.
+function OPC.Schluter_App()
+  local kind = clientKind()
+  if kind == gClientKind then
+    return
+  end
+  suspendNotifications()
+  client:logout()
+  gClientKind, client = kind, createClient(kind)
+  if not gInitialized then
+    return
+  end
+  gState.devices = {}
+  gOffered, gListed = {}, false
+  dropAccount()
+  login()
 end
 
 function OPC.Email()

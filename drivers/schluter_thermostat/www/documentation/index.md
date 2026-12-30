@@ -22,8 +22,8 @@ ______________________________________________________________________
 > DISCLAIMER: This software is neither affiliated with nor endorsed by either
 > Control4 or Schluter-Systems.
 
-A Control4 thermostat for one Schluter DITRA-HEAT-E-WiFi floor-heating
-thermostat, used with the **Schluter** driver.
+A Control4 thermostat for one Schluter DITRA-HEAT-E-WiFi or DITRA-HEAT-E-RS1
+floor-heating thermostat, used with the **Schluter** driver.
 
 # <span style="color:#f78d1f">Index</span>
 
@@ -70,8 +70,16 @@ thermostat, used with the **Schluter** driver.
 
 # <span style="color:#f78d1f">Compatibility</span>
 
-Works with the Schluter DITRA-HEAT-E-WiFi thermostats on the **Schluter**
-driver's account. They only heat, so there is no Cool or Auto mode.
+Works with the Schluter DITRA-HEAT-E-WiFi and DITRA-HEAT-E-RS1 thermostats on
+the **Schluter** driver's account. They only heat, so there is no Cool or Auto
+mode.
+
+On a DITRA-HEAT-E-RS1:
+
+- A change made at the thermostat or in the Schluter app shows in Control4
+  within five minutes. A schedule change made there shows within an hour, or at
+  once with the **Schluter** driver's **Refresh Thermostats** action.
+- Frost Safe mode shows as Off.
 
 # <span style="color:#f78d1f">Installer Setup</span>
 
@@ -200,9 +208,13 @@ connection.
 The thermostat's weekly schedule shows on the Control4 scheduling screen, with
 six events a day. A change made there is saved to the thermostat.
 
-Days that share a program in Schluter change together, so editing Monday can
-change every weekday. To give a day its own times, separate it from its group in
-the Schluter DITRA-HEAT WiFi app first.
+On a DITRA-HEAT-E-WiFi, days that share a program in Schluter change together,
+so editing Monday can change every weekday. To give a day its own times,
+separate it from its group in the Schluter DITRA-HEAT-E-WiFi app first.
+
+On a DITRA-HEAT-E-RS1, each day is edited on its own. The thermostat has eight
+periods a day and Control4 shows the first six; edit the last two in the
+Schluter app.
 
 # <span style="color:#f78d1f">Holds</span>
 
