@@ -250,20 +250,17 @@ Template for a new release entry (copy below the heading, fill in, uncomment):
 - Removed
 -->
 
-## Unreleased
+## v20261229 - 2026-12-29
 
 ### Added
 
-- Added setting up thermostats by itself: a thermostat found on the account for
-  the first time gets its Schluter Thermostat driver, bound and in the room its
-  name names, with nothing to add by hand. A driver you delete isn't added back
-  unless you run the new Add Thermostats action, and an existing project gets
-  nothing added by the update.
-- Added an Add Thermostats action, which gives every thermostat on the account a
-  Schluter Thermostat driver, and marks the driver of a thermostat removed from
-  the account.
-- Added a Show Only in This Room action to the Schluter Thermostat, which keeps
-  it to the room it is in.
+- Added automatic setup of thermostats, so each new one on the account gets its
+  Schluter Thermostat driver, connected, named and in the room its name names.
+  One you delete isn't added back, and updating an existing project adds none.
+- Added the Add Thermostats action, which adds a driver for every thermostat
+  that has none and marks the driver of one removed from the account.
+- Added the Show Only in This Room action to the Schluter Thermostat, which
+  hides it in every other room.
 
 ### Fixed
 
@@ -279,11 +276,9 @@ Template for a new release entry (copy below the heading, fill in, uncomment):
 - Fixed a Schluter Thermostat connected to another thermostat showing the last
   one's readings until the new one reported its own, and sending a change made
   within a minute to the last one.
-- Fixed the Schluter Thermostat's Temperature connection being listed under
-  Audio/Video in Composer and never sending a reading. It is now a Control
-  connection that gives the temperature to another driver. A thermostat already
-  in a project gets it with the update, and the old entry goes away when the
-  controller next restarts.
+- Fixed the Schluter Thermostat's Temperature connection, which was listed under
+  Audio/Video in Composer and never sent a reading. The old entry goes away when
+  the controller next restarts.
 - Fixed the Prerelease Update Channel installing an older release when a newer
   beta was out.
 - Fixed Update Drivers going back to an older release after Update Channel was
