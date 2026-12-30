@@ -22,7 +22,8 @@ ______________________________________________________________________
 > DISCLAIMER: This software is neither affiliated with nor endorsed by either
 > Control4 or Schluter-Systems.
 
-Control [Schluter DITRA-HEAT-E-WiFi and DITRA-HEAT-E-RS1](https://www.schluter.com)
+Control
+[Schluter DITRA-HEAT-E-WiFi and DITRA-HEAT-E-RS1](https://www.schluter.com)
 floor-heating thermostats from Control4. Sign in once with the Schluter account,
 and the driver adds a Control4 thermostat for each one on it, with its floor
 temperature, setpoint, mode and weekly schedule.
